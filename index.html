@@ -96,7 +96,7 @@ main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .ev b{color:var(--c)}
 .day:not(.w) .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm{display:inline-block;background:var(--t);color:#fff;font-weight:700;font-size:12px;line-height:1.35;border-radius:5px;padding:1px 7px;margin-right:5px}
-.day:not(.w) .ev:not(.k){white-space:normal;padding:3px 5px}.day:not(.w) .ev span+span{white-space:nowrap}
+.day:not(.w) .ev:not(.k){white-space:normal;padding:3px 5px}.day:not(.w) .ev span+span{white-space:nowrap}.day:not(.w) .ev .st{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .w .ev{padding:7px 9px;font-size:13.5px}
 .w .ev span{display:block}.w .ev .tm{display:inline-block;font-size:13px;margin:0 0 3px;padding:2px 9px}.w .ev .s{font-weight:700;font-size:14.5px}.w .ev .m{color:var(--muted);font-size:13px}
 .ev.k{border:1px dashed #a9b3c6;background:#fff;color:var(--muted)}
@@ -117,6 +117,17 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 #kbox{grid-column:span 6;background:#f3f6fb;border-radius:8px;padding:10px 13px;font-size:14px}
 #kbox dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:4px 0 0}#kbox dt{color:var(--muted);font-size:13px}#kbox dd{margin:0;font-weight:700}
 #kbox .link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:2px 0;font-size:13.5px}
+#vdlg{width:min(480px,calc(100vw - 20px))}
+.vh{padding:20px 24px 16px;border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.vh .tm{font-size:14px;padding:3px 11px;margin:0 6px 0 0}
+.vh .ty{color:var(--c);font-weight:700;font-size:15px}
+.vh h3{margin:10px 0 0;font-size:22px;line-height:1.35}
+.vh .un{font-size:16px;color:var(--muted);white-space:nowrap}
+.vl{margin:0;padding:14px 24px 4px;display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:15px}
+.vl dt{color:var(--muted)}.vl dd{margin:0;min-width:0;white-space:pre-wrap}.vl .big{font-size:17px;font-weight:700}
+.vk{margin:12px 24px 0;padding:11px 14px;background:#f3f6fb;border-radius:8px;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px 10px;font-size:14px}
+.vk small{color:var(--muted);font-size:13px;display:block}
+#vbody .hist{margin:14px 0 0;padding:0 24px}
 .foot{padding:12px 20px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hist{padding:4px 20px 0;color:var(--muted);font-size:13px}
 .err{color:var(--red);font-size:14px;min-height:0;margin:0}
@@ -132,7 +143,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   .bar h2{order:-1;width:100%;margin:0}
   .sp{display:none}#q{flex:1;min-width:120px}
   .day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
-  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}
+  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}.day:not(.w) .ev .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-all}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
   .f,.f.c2,.f.c4{grid-column:span 6}.f.h{grid-column:span 3}
 }
@@ -189,6 +200,10 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
     <div class="foot"><button type="button" class="btn del" id="del">삭제</button><span class="sp" style="display:block"></span><button type="button" class="btn" id="cancel">닫기</button><button class="btn pri" id="save">저장</button></div>
   </form>
 </dialog>
+<dialog id="vdlg" aria-labelledby="vsite">
+  <div id="vbody"></div>
+  <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="vclose">닫기</button><button type="button" class="btn pri" id="vedit">수정</button></div>
+</dialog>
 <dialog id="tdlg" aria-labelledby="tt1">
   <form id="tf" novalidate>
     <h3 id="tt1">팀 설정</h3>
@@ -213,7 +228,7 @@ const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const color = t => (C.types.find(x => x.name === t) || { color: "#5b6478" }).color;
 const teamTile = t => { const i = S.teams.findIndex(x => x.name === t); return `<span class="tm" style="--t:${i < 0 ? "#6b7488" : C.teamColors[i % C.teamColors.length]}">${esc(t)}</span>`; };
-const S = { events: [], teams: [], kapt: [], idx: new Map(), view: "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
+const S = { events: [], teams: [], kapt: [], idx: new Map(), view: matchMedia("(max-width:760px)").matches ? "week" : "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -290,8 +305,8 @@ function chip(x, w) {
   const tm = e.start ? e.start + (w && e.end ? "~" + e.end : "") : "", name = e.site + (e.units ? ` ${e.units}대` : "");
   const tip = [e.type, tm || "시간 미정", e.team, name, e.manager, e.place].filter(Boolean).join(" · ");
   const st = `style="--c:${color(e.type)}" data-id="${id}" title="${esc(tip)}"`;
-  // 월간: 시간·일정 내용·팀명 / 주간: 여기에 현장명(제목)·담당자·장소 추가
-  if (!w) return `<button class="ev" ${st}>${teamTile(e.team)}<span>${tm} <b>${esc(e.type)}</b></span></button>`;
+  // 월간: 팀명·시간·일정 내용 + 둘째 줄 현장명(제목) / 주간: 여기에 대수·담당자·장소 추가
+  if (!w) return `<button class="ev" ${st}>${teamTile(e.team)}<span>${tm} <b>${esc(e.type)}</b></span><span class="st">${esc(e.site)}</span></button>`;
   return `<button class="ev" ${st}>${teamTile(e.team)}<span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
 }
 function render() {
@@ -330,7 +345,7 @@ $("leg").onclick = ev => {
 };
 $("cal").onclick = ev => {
   const b = ev.target.closest("[data-id]"), d = ev.target.closest("[data-d]");
-  if (b) openForm(S.events.find(e => e.id === b.dataset.id)); else if (d) openForm(null, d.dataset.d);
+  if (b) openView(b.dataset.id); else if (d) openForm(null, d.dataset.d);
 };
 
 /* ---------- 입력 창 ---------- */
@@ -352,6 +367,22 @@ function fillTeam(team, manager) {
 }
 $("team").onchange = () => fillTeam($("team").value, "");
 const when = t => t ? `${iso(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}` : "";
+const history = e => `등록: ${e.createdBy} ${when(e.createdAt)}` + (e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > 999 ? ` / 마지막 수정: ${e.updatedBy} ${when(e.updatedAt)}` : "");
+
+/* ---------- 보기 창 (여기서 '수정'을 누르면 입력 창이 열린다) ---------- */
+let viewId = null;
+const md = d => d ? `${+d.slice(5, 7)}월 ${+d.slice(8)}일` : "미정";
+function drawView() {
+  const e = S.events.find(x => x.id === viewId); if (!e) return $("vdlg").close();
+  const d = pd(e.date), k = resolve(e), row = (l, v, c = "") => v ? `<dt>${l}</dt><dd class="${c}">${esc(v)}</dd>` : "";
+  $("vbody").innerHTML = `<div class="vh" style="--c:${color(e.type)}">${teamTile(e.team)}<span class="ty">${esc(e.type)}</span><h3 id="vsite">${esc(e.site)}${e.units ? ` <span class="un">${e.units}대</span>` : ""}</h3></div>
+<dl class="vl">${row("일시", `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${e.start ? e.start + (e.end ? " ~ " + e.end : "") : "시간 미정"}`, "big")}${row("담당자", e.manager)}${row("장소", e.place)}${row("메모", e.memo)}</dl>
+${k ? `<div class="vk"><div><small>1차 공고일</small>${esc(md(k.d1))}</div><div><small>최종공고일 (${esc(k.round)}차)</small>${esc(md(k.dl))}</div><div><small>입찰마감일</small>${esc(md(k.close))}</div></div>` : ""}<p class="hist">${esc(history(e)).replace(" / 마지막", "<br>마지막")}</p>`;
+}
+function openView(id) { viewId = id; drawView(); $("vdlg").showModal(); $("vclose").focus(); }
+$("vclose").onclick = () => $("vdlg").close();
+$("vdlg").onclick = ev => { if (ev.target === $("vdlg")) $("vdlg").close(); };   // 바깥을 누르면 닫힘
+$("vedit").onclick = () => { const e = S.events.find(x => x.id === viewId); $("vdlg").close(); if (e) openForm(e); };
 function openForm(e, date) {
   S.edit = e || null; S.link = e ? e.kapt : null; S.noK = !!(e && e.noKapt); S.auto = !(e && e.kapt);
   options("start", TIMES, e ? e.start : "", "시간 미정"); options("end", TIMES, e ? e.end : "", "선택 안 함");
@@ -359,8 +390,8 @@ function openForm(e, date) {
   if (e && $("type").value !== e.type) { $("type").add(new Option(e.type)); $("type").value = e.type; }
   if (!e) { $("type").selectedIndex = 0; $("date").value = date || iso(new Date()); }
   fillTeam(e ? e.team : "", e ? e.manager : "");
-  $("ft1").textContent = e ? "일정 보기·수정" : "일정 등록"; $("del").hidden = !e; $("ferr").textContent = "";
-  $("hist").textContent = e ? `등록: ${e.createdBy} ${when(e.createdAt)}` + (e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > 999 ? ` / 마지막 수정: ${e.updatedBy} ${when(e.updatedAt)}` : "") : "";
+  $("ft1").textContent = e ? "일정 수정" : "일정 등록"; $("del").hidden = !e; $("ferr").textContent = "";
+  $("hist").textContent = e ? history(e) : "";
   hideSug(); syncLink(); applyMode(); $("dlg").showModal(); (e ? $("cancel") : $("type")).focus();
 }
 // 입력한 현장명·대수로 KAPT 연결 상태를 다시 계산한다
@@ -473,7 +504,7 @@ $("tf").onsubmit = async ev => {
   finally { $("tsave").disabled = false; }
 };
 function setTeams(T) { S.teams = T; lists(); render(); }
-function setEvents(L) { S.events = L; lists(); render(); }
+function setEvents(L) { S.events = L; lists(); render(); if ($("vdlg").open) drawView(); }
 
 /* ---------- 저장소: 미리보기(메모리) / Firebase ---------- */
 let db;
@@ -515,7 +546,7 @@ async function start() {
   A.onAuthStateChanged(auth, u => {
     if (stop) { stop(); stopT(); stop = null; }
     $("login").hidden = !!u; $("app").hidden = !u;
-    if (!u) { for (const d of ["dlg", "tdlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
+    if (!u) { for (const d of ["dlg", "tdlg", "vdlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
     notice("일정을 불러오는 중입니다…"); loadKapt();
     stopT = D.onSnapshot(tdoc, s => {
       notice("", "team"); setTeams(s.exists() ? s.data().teams : []);

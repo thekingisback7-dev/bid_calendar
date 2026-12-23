@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#12294f">
-<title>영업 일정 캘린더</title>
+<title>리모델링영업 일정 캘린더</title>
 <script>
 /* ============================================================
    설정: 자주 바꾸는 값은 모두 여기에 있습니다
@@ -24,16 +24,18 @@ window.CONFIG = {
   loginEmail: "sales-calendar@example.com",
   // KAPT 입찰공고 대시보드 주소
   kaptUrl: "https://sskim2439-afk.github.io/kapt-dashboard/index.html",
-  // 팀명 추천 목록. 예: ["1팀", "2팀"]. 비워 두면 한 번 입력한 팀명이 추천됩니다.
-  teams: [],
+  // 팀·팀장·담당자 명단은 여기에 적지 않습니다(공개 파일). 로그인 후 화면의 '팀 설정'에서 관리합니다.
   // 일정 종류와 색
+  // site: "none" = 현장과 무관(제목만 입력), "option" = 현장명·대수 선택 입력, 없으면 현장명·대수 필수
   types: [
     { name: "PT",         color: "#2257c5" },
     { name: "협상",       color: "#b84a00" },
     { name: "현장설명회", color: "#0b7285" },
     { name: "입찰마감",   color: "#c02636" },
     { name: "계약",       color: "#16712d" },
-    { name: "기타",       color: "#5b6478" }
+    { name: "업체미팅",   color: "#7a3fb0", site: "none" },
+    { name: "개인일정",   color: "#a3336b", site: "none" },
+    { name: "기타",       color: "#5b6478", site: "option" }
   ]
 };
 </script>
@@ -123,7 +125,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   .bar h2{order:-1;width:100%;margin:0}
   .sp{display:none}#q{flex:1;min-width:120px}
   .day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
-  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px}.day:not(.w) .ev .t{display:none}
+  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
   .f,.f.c2,.f.c4{grid-column:span 6}.f.h{grid-column:span 3}
 }
@@ -133,7 +135,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 <body>
 <div id="login" hidden>
   <form id="lf">
-    <h1>영업 일정 캘린더</h1>
+    <h1>리모델링영업 일정 캘린더</h1>
     <p>공용 비밀번호를 입력하세요.</p>
     <input type="password" id="pw" aria-label="비밀번호" autocomplete="current-password" required>
     <p class="err" id="lerr" role="alert"></p>
@@ -141,7 +143,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   </form>
 </div>
 <div id="app" hidden>
-  <header><h1>영업 일정 캘린더</h1><span id="kaptStat"></span><button class="btn" id="out" hidden>로그아웃</button></header>
+  <header><h1>리모델링영업 일정 캘린더</h1><span id="kaptStat"></span><button class="btn" id="tset">팀 설정</button><button class="btn" id="out" hidden>로그아웃</button></header>
   <div id="notice" role="status" hidden></div>
   <main>
     <div class="bar">
@@ -150,7 +152,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
       <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button></div>
       <span class="sp"></span>
       <select id="ft" aria-label="팀 선택"></select>
-      <input id="q" type="search" placeholder="현장명·담당자 검색" aria-label="현장명·담당자 검색">
+      <input id="q" type="search" placeholder="현장·제목·담당자 검색" aria-label="현장·제목·담당자 검색">
       <button class="btn pri" id="add">+ 일정 등록</button>
     </div>
     <div class="leg" id="leg"></div>
@@ -161,22 +163,32 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   <form id="ef" novalidate>
     <h3 id="ft1"></h3>
     <div class="grid">
-      <div class="f c4"><label for="site">현장명 <em>*</em></label>
-        <input id="site" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="현장명 일부를 입력하면 KAPT 공고가 나옵니다"><div id="sug" role="listbox" hidden></div></div>
-      <div class="f c2"><label for="units">대수 <em>*</em></label><input id="units" type="number" min="1" max="2000" step="1" inputmode="numeric"></div>
-      <div id="kbox"></div>
       <div class="f c2"><label for="type">일정 내용 <em>*</em></label><select id="type"></select></div>
-      <div class="f c2"><label for="team">팀명 <em>*</em></label><input id="team" maxlength="50" list="teams" autocomplete="off"><datalist id="teams"></datalist></div>
-      <div class="f c2"><label for="manager">담당자 <em>*</em></label><input id="manager" maxlength="50" list="mans" autocomplete="off"><datalist id="mans"></datalist></div>
+      <div class="f c2"><label for="team">팀명 <em>*</em></label><select id="team"></select></div>
+      <div class="f c2"><label for="manager">담당자 <em>*</em></label><select id="manager"></select></div>
+      <div class="f c4" id="fsite"><label for="site"><span id="lsite">현장명</span> <em>*</em></label>
+        <input id="site" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="현장명 일부를 입력하면 KAPT 공고가 나옵니다"><div id="sug" role="listbox" hidden></div></div>
+      <div class="f c2" id="funits"><label for="units">대수 <em id="ureq">*</em></label><input id="units" type="number" min="1" max="2000" step="1" inputmode="numeric"></div>
+      <div id="kbox"></div>
       <div class="f c2"><label for="date">날짜 <em>*</em></label><input id="date" type="date" min="2020-01-01" max="2099-12-31"></div>
-      <div class="f c2 h"><label for="start">시작 시간</label><input id="start" type="time"></div>
-      <div class="f c2 h"><label for="end">종료 시간</label><input id="end" type="time"></div>
+      <div class="f c2 h"><label for="start">시작 시간</label><select id="start"></select></div>
+      <div class="f c2 h"><label for="end">종료 시간</label><select id="end"></select></div>
       <div class="f"><label for="place">장소</label><input id="place" maxlength="200"></div>
-      <div class="f"><label for="author">작성자 <em>*</em></label><input id="author" maxlength="50" autocomplete="off" placeholder="지금 입력하는 분 이름"></div>
+      <div class="f"><label for="author">작성자 <em>*</em></label><input id="author" maxlength="50" autocomplete="off" placeholder="팀을 고르면 팀장 이름이 들어갑니다"></div>
       <div class="f c6"><label for="memo">메모</label><textarea id="memo" rows="2" maxlength="2000"></textarea></div>
     </div>
     <p class="hist" id="hist"></p><p class="err" id="ferr" role="alert"></p>
     <div class="foot"><button type="button" class="btn del" id="del">삭제</button><span class="sp" style="display:block"></span><button type="button" class="btn" id="cancel">닫기</button><button class="btn pri" id="save">저장</button></div>
+  </form>
+</dialog>
+<dialog id="tdlg" aria-labelledby="tt1">
+  <form id="tf" novalidate>
+    <h3 id="tt1">팀 설정</h3>
+    <div class="grid"><div class="f c6"><label for="ttxt">한 줄에 한 팀씩: 팀명 / 팀장 / 담당자 담당자 …</label>
+      <textarea id="ttxt" rows="8" maxlength="5000" placeholder="1팀 / 홍길동 팀장 / 김하나 이두리 박세찬"></textarea></div></div>
+    <p class="hist">담당자는 띄어쓰기나 쉼표로 구분합니다. 담당자를 비우면 팀장 칸의 분이 담당자가 됩니다. 저장하면 모든 사용자에게 적용되며, 이미 등록한 일정은 바뀌지 않습니다.</p>
+    <p class="err" id="terr" role="alert" style="padding:6px 20px 0"></p>
+    <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="tcancel">닫기</button><button class="btn pri" id="tsave">저장</button></div>
   </form>
 </dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
@@ -192,8 +204,7 @@ const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y,
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const color = t => (C.types.find(x => x.name === t) || { color: "#5b6478" }).color;
-const S = { events: [], kapt: [], idx: new Map(), view: "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
-const mem = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const S = { events: [], teams: [], kapt: [], idx: new Map(), view: "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -203,7 +214,8 @@ function toast(msg, act, fn) {
   b.hidden = !act; b.textContent = act || ""; b.onclick = () => { $("toast").hidden = true; fn && fn(); };
   $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => $("toast").hidden = true, act ? 8000 : 4000);
 }
-function notice(m) { $("notice").textContent = m; $("notice").hidden = !m; }
+const notes = {};
+function notice(m, k = "main") { notes[k] = m; const t = Object.values(notes).filter(Boolean).join(" "); $("notice").textContent = t; $("notice").hidden = !t; }
 
 /* ---------- KAPT 연동 ---------- */
 const norm = s => String(s || "").replace(/\(.*?\)|\s|아파트|입주자대표회의/g, "").toLowerCase();
@@ -265,11 +277,13 @@ function items() {
 }
 function chip(x, w) {
   const e = x.e, id = esc(e.id);
-  if (x.k) return `<button class="ev k" data-id="${id}" title="${esc(x.k + " · " + e.site + " " + e.units + "대")}"><b>${esc(x.k)}</b> ${esc(e.site)}</button>`;
-  const tm = e.start ? e.start + (w && e.end ? "~" + e.end : "") : "", tip = [tm, e.type, e.site, e.units + "대", e.team, e.manager, e.place].filter(Boolean).join(" · ");
+  if (x.k) return `<button class="ev k" data-id="${id}" title="${esc(x.k + " · " + e.site + " " + e.units + "대 · " + e.team)}"><b>${esc(x.k)}</b> ${esc(e.site)}</button>`;
+  const tm = e.start ? e.start + (w && e.end ? "~" + e.end : "") : "", name = e.site + (e.units ? ` ${e.units}대` : "");
+  const tip = [e.type, tm || "시간 미정", e.team, name, e.manager, e.place].filter(Boolean).join(" · ");
   const st = `style="--c:${color(e.type)}" data-id="${id}" title="${esc(tip)}"`;
-  if (!w) return `<button class="ev" ${st}>${tm ? `<span class="t">${tm} </span>` : ""}<b>${esc(e.type)}</b> ${esc(e.site)} ${e.units}대</button>`;
-  return `<button class="ev" ${st}><span><b>${esc(e.type)}</b> ${tm}</span><span class="s">${esc(e.site)} ${e.units}대</span><span class="m">${esc(e.team)} · ${esc(e.manager)}</span>${e.place ? `<span class="m">${esc(e.place)}</span>` : ""}</button>`;
+  // 월간: 시간·일정 내용·팀명 / 주간: 여기에 현장명(제목)·담당자·장소 추가
+  if (!w) return `<button class="ev" ${st}>${tm} <b>${esc(e.type)}</b> ${esc(e.team)}</button>`;
+  return `<button class="ev" ${st}><span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(e.team)}</span><span>${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
 }
 function render() {
   const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());
@@ -289,10 +303,8 @@ function render() {
 }
 function lists() {
   const u = f => [...new Set(S.events.map(e => e[f]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
-  const teams = [...new Set([...C.teams, ...u("team")])], v = $("ft").value;
+  const teams = [...new Set([...S.teams.map(t => t.name), ...u("team")])], v = $("ft").value;
   $("ft").innerHTML = `<option value="">전체 팀</option>` + teams.map(t => `<option>${esc(t)}</option>`).join(""); $("ft").value = teams.includes(v) ? v : "";
-  $("teams").innerHTML = teams.map(t => `<option value="${esc(t)}">`).join("");
-  $("mans").innerHTML = u("manager").map(t => `<option value="${esc(t)}">`).join("");
 }
 function move(n) {
   const c = S.cur; S.cur = S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
@@ -314,17 +326,33 @@ $("cal").onclick = ev => {
 
 /* ---------- 입력 창 ---------- */
 $("type").innerHTML = C.types.map(t => `<option>${esc(t.name)}</option>`).join("");
+// 30분 단위 시간 목록 (06:00 ~ 22:00)
+const TIMES = Array.from({ length: 33 }, (_, i) => `${p2(6 + (i >> 1))}:${i % 2 ? "30" : "00"}`);
 const F = ["site", "units", "type", "team", "manager", "date", "start", "end", "place", "memo"];
+// 선택 목록 채우기. 명단에서 빠진 예전 값(cur)도 유지한다
+function options(id, list, cur, ph) {
+  const L = cur && !list.includes(cur) ? [...list, cur] : list;
+  $(id).innerHTML = `<option value="">${ph}</option>` + L.map(x => `<option>${esc(x)}</option>`).join(""); $(id).value = cur || "";
+}
+function fillTeam(team, manager) {
+  const t = S.teams.find(x => x.name === team);
+  options("team", S.teams.map(x => x.name), team, S.teams.length ? "팀 선택" : "팀 설정을 먼저 하세요");
+  options("manager", t ? t.members : [], manager, team ? "담당자 선택" : "팀을 먼저 선택");
+  if (t && !manager && t.members.length === 1) $("manager").value = t.members[0];
+  $("author").value = t ? t.lead : "";
+}
+$("team").onchange = () => fillTeam($("team").value, "");
 const when = t => t ? `${iso(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}` : "";
 function openForm(e, date) {
   S.edit = e || null; S.link = e ? e.kapt : null; S.noK = !!(e && e.noKapt); S.auto = !(e && e.kapt);
-  for (const f of F) $(f).value = e ? e[f] ?? "" : "";
+  options("start", TIMES, e ? e.start : "", "시간 미정"); options("end", TIMES, e ? e.end : "", "선택 안 함");
+  for (const f of F) $(f).value = e ? e[f] || "" : "";
   if (e && $("type").value !== e.type) { $("type").add(new Option(e.type)); $("type").value = e.type; }
   if (!e) { $("type").selectedIndex = 0; $("date").value = date || iso(new Date()); }
-  $("author").value = mem.get("calAuthor");
+  fillTeam(e ? e.team : "", e ? e.manager : "");
   $("ft1").textContent = e ? "일정 보기·수정" : "일정 등록"; $("del").hidden = !e; $("ferr").textContent = "";
   $("hist").textContent = e ? `등록: ${e.createdBy} ${when(e.createdAt)}` + (e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > 999 ? ` / 마지막 수정: ${e.updatedBy} ${when(e.updatedAt)}` : "") : "";
-  hideSug(); syncLink(); $("dlg").showModal(); if (e) $("cancel").focus(); else $("site").focus();
+  hideSug(); syncLink(); applyMode(); $("dlg").showModal(); (e ? $("cancel") : $("type")).focus();
 }
 // 입력한 현장명·대수로 KAPT 연결 상태를 다시 계산한다
 function syncLink() {
@@ -344,10 +372,20 @@ $("kbox").onclick = ev => {
   else if (b.dataset.a === "off") { S.noK = true; S.link = null; } else { S.noK = false; S.auto = true; }
   syncLink();
 };
+// 일정 종류에 따라 현장명·대수 칸을 바꾼다
+const mode = () => (C.types.find(t => t.name === $("type").value) || {}).site || "must";
+function applyMode() {
+  const m = mode(), none = m === "none";
+  $("lsite").textContent = none ? "제목" : m === "option" ? "현장명 또는 제목" : "현장명";
+  $("site").placeholder = none ? "예: ○○업체 대표 면담" : "현장명 일부를 입력하면 KAPT 공고가 나옵니다";
+  $("funits").hidden = $("kbox").hidden = none; $("ureq").hidden = m !== "must"; $("fsite").classList.toggle("c6", none);
+  if (none) hideSug();
+}
+$("type").onchange = applyMode;
 let sel = -1;
 function hideSug() { $("sug").hidden = true; $("site").setAttribute("aria-expanded", false); $("site").removeAttribute("aria-activedescendant"); sel = -1; }
 function showSug() {
-  const q = norm($("site").value), L = q.length < 2 ? [] : S.kapt.filter(r => norm(r.name).includes(q)).slice(0, 8);
+  const q = norm($("site").value), L = mode() === "none" || q.length < 2 ? [] : S.kapt.filter(r => norm(r.name).includes(q)).slice(0, 8);
   if (!L.length) return hideSug();
   $("sug").innerHTML = L.map((r, i) => `<button type="button" role="option" id="o${i}" tabindex="-1" data-i="${S.kapt.indexOf(r)}">${esc(r.name)} <b>${esc(r.units)}대</b><small>${esc(r.area)} · ${esc(r.type)}교체 · 1차 ${esc(r.d1)} · 최종 ${esc(r.dl)} (${esc(r.round)}차)</small></button>`).join("");
   $("sug").hidden = false; $("site").setAttribute("aria-expanded", true); sel = -1;
@@ -384,17 +422,16 @@ async function commit(fn, ok) {
 }
 $("ef").onsubmit = ev => {
   ev.preventDefault(); $("ferr").textContent = "";
-  const v = Object.fromEntries(F.map(f => [f, $(f).value.trim()])), author = $("author").value.trim();
+  const v = Object.fromEntries(F.map(f => [f, $(f).value.trim()])), author = $("author").value.trim(), m = mode(), none = m === "none";
   const bad = (id, m) => { $("ferr").textContent = m; $(id).focus(); };
-  for (const [id, l] of [["site", "현장명을"], ["units", "대수를"], ["team", "팀명을"], ["manager", "담당자를"], ["date", "날짜를"]]) if (!v[id]) return bad(id, l + " 입력하세요.");
-  v.units = Number(v.units);
-  if (!Number.isInteger(v.units) || v.units < 1 || v.units > 2000) return bad("units", "대수는 1~2000 사이의 정수로 입력하세요.");
+  for (const [id, l] of [["team", "팀명을"], ["manager", "담당자를"], ["site", $("lsite").textContent + "을"], ...(m === "must" ? [["units", "대수를"]] : []), ["date", "날짜를"]]) if (!v[id]) return bad(id, l + (id === "team" || id === "manager" ? " 선택하세요." : " 입력하세요."));
+  v.units = none || (m === "option" && !v.units) ? 0 : Number(v.units);
+  if (!Number.isInteger(v.units) || (v.units < 1 && m === "must") || v.units < 0 || v.units > 2000) return bad("units", "대수는 1~2000 사이의 정수로 입력하세요.");
   if (v.end && !v.start) return bad("start", "시작 시간도 입력하세요.");
   if (v.end && v.end <= v.start) return bad("end", "종료 시간은 시작 시간보다 늦어야 합니다.");
   if (!author) return bad("author", "작성자를 입력하세요.");
   if (conflict()) return;
-  mem.set("calAuthor", author);
-  const doc = { ...v, kapt: S.noK ? null : S.link, noKapt: S.noK, deleted: false, updatedBy: author }, id = S.edit && S.edit.id;
+  const doc = { ...v, kapt: none || S.noK ? null : S.link, noKapt: none || S.noK, deleted: false, updatedBy: author }, id = S.edit && S.edit.id;
   commit(() => id ? db.update(id, doc) : db.add({ ...doc, createdBy: author }), () => toast(id ? "수정했습니다." : "등록했습니다."));
 };
 $("del").onclick = () => {
@@ -403,6 +440,30 @@ $("del").onclick = () => {
   if (!confirm(`${e.site} ${e.type} 일정을 삭제할까요?`)) return;
   commit(() => db.update(e.id, { deleted: true, updatedBy: a }), () => toast("삭제했습니다.", "되돌리기", () => db.update(e.id, { deleted: false, updatedBy: a }).catch(() => toast("되돌리지 못했습니다."))));
 };
+/* ---------- 팀 설정 ---------- */
+function openTeams() {
+  $("ttxt").value = S.teams.map(t => `${t.name} / ${t.lead} / ${t.members.join(" ")}`).join("\n");
+  $("terr").textContent = ""; $("tdlg").showModal();
+}
+$("tset").onclick = openTeams; $("tcancel").onclick = () => $("tdlg").close();
+$("tf").onsubmit = async ev => {
+  ev.preventDefault(); const err = m => $("terr").textContent = m, T = [];
+  for (const l of $("ttxt").value.split("\n").map(x => x.trim()).filter(Boolean)) {
+    const p = l.split("/").map(x => x.trim());
+    if (p.length === 2) p.push("");   // 담당자를 비우면 팀장 본인이 담당자
+    if (p.length !== 3 || !p[0] || !p[1]) return err(`'팀명 / 팀장 / 담당자' 형식으로 적어 주세요: ${l}`);
+    if (T.some(t => t.name === p[0])) return err(`팀명이 겹칩니다: ${p[0]}`);
+    const members = p[2] ? [...new Set(p[2].split(/[\s,]+/).filter(Boolean))] : [p[1]];
+    if ([p[0], p[1], ...members].some(x => x.length > 50)) return err(`이름은 50자까지 쓸 수 있습니다: ${l}`);
+    T.push({ name: p[0], lead: p[1], members });
+  }
+  if (!T.length) return err("팀을 한 개 이상 적어 주세요.");
+  $("tsave").disabled = true;
+  try { await db.setTeams(T); $("tdlg").close(); toast("팀 설정을 저장했습니다."); }
+  catch (e) { err(e.code === "permission-denied" ? "저장 권한이 없습니다. 새 firestore.rules를 Firebase에 게시했는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"); }
+  finally { $("tsave").disabled = false; }
+};
+function setTeams(T) { S.teams = T; lists(); render(); }
 function setEvents(L) { S.events = L; lists(); render(); }
 
 /* ---------- 저장소: 미리보기(메모리) / Firebase ---------- */
@@ -413,9 +474,10 @@ function demoKapt() {
 }
 function demoDb() {
   const t = new Date(), k = demoKapt(), mk = (i, n, type, site, units, team, manager, start, end, place, kp) => ({ id: "d" + i, date: iso(addD(t, n)), type, site, units, team, manager, start, end, place, memo: "", kapt: kp ? snap(kp) : null, noKapt: !kp, createdBy: "예시", updatedBy: "예시", createdAt: t, updatedAt: t });
-  let L = [mk(1, 0, "PT", k[0].name, 24, "예시 1팀", "김예시", "14:00", "15:00", "관리사무소 회의실", k[0]), mk(2, 1, "협상", k[2].name, 18, "예시 2팀", "이예시", "10:30", "", "", k[2]), mk(3, 1, "현장설명회", k[1].name, 12, "예시 1팀", "박예시", "15:00", "", "단지 정문", k[1]), mk(4, -2, "협상", "예시오피스타워", 6, "예시 3팀", "최예시", "11:00", "12:00", "본사", null), mk(5, 6, "계약", "예시오피스타워", 6, "예시 3팀", "최예시", "16:00", "", "", null)];
+  let L = [mk(1, 0, "PT", k[0].name, 24, "예시 1팀", "김예시", "14:00", "15:00", "관리사무소 회의실", k[0]), mk(2, 1, "협상", k[2].name, 18, "예시 2팀", "이예시", "10:30", "", "", k[2]), mk(3, 1, "현장설명회", k[1].name, 12, "예시 1팀", "박예시", "15:00", "", "단지 정문", k[1]), mk(4, -2, "협상", "예시오피스타워", 6, "예시 3팀", "최예시", "11:00", "12:00", "본사", null), mk(6, 0, "업체미팅", "예시업체 대표 면담", 0, "예시 담당", "라예시 상무", "11:30", "13:00", "", null), mk(5, 6, "계약", "예시오피스타워", 6, "예시 3팀", "최예시", "16:00", "", "", null)];
   const push = () => setEvents(L.filter(e => !e.deleted)); push();
-  return { async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
+  setTeams([{ name: "예시 1팀", lead: "가예시 팀장", members: ["김예시", "박예시"] }, { name: "예시 2팀", lead: "나예시 팀장", members: ["이예시"] }, { name: "예시 3팀", lead: "다예시 팀장", members: ["최예시"] }, { name: "예시 담당", lead: "라예시 상무", members: ["라예시 상무"] }]);
+  return { async setTeams(T) { setTeams(T); }, async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
 }
 async function start() {
   if (DEMO) { $("app").hidden = false; notice("미리보기 모드입니다. 예시 데이터이며 입력한 내용은 새로고침하면 사라집니다. Firebase 설정을 넣으면 실제로 저장됩니다."); db = demoDb(); return loadKapt(); }
@@ -429,7 +491,8 @@ async function start() {
   } catch (e) { $("lerr").textContent = "Firebase에 연결하지 못했습니다. 회사망 차단 여부와 설정값을 확인하세요."; return; }
   $("lbtn").disabled = false; $("pw").focus();
   const col = D.collection(fs, "schedules"), now = D.serverTimestamp;
-  db = { add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
+  const tdoc = D.doc(fs, "config", "teams");
+  db = { setTeams: T => D.setDoc(tdoc, { teams: T, updatedAt: now() }), add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
   $("lf").onsubmit = async ev => {
     ev.preventDefault(); $("lerr").textContent = ""; $("lbtn").disabled = true;
     try { await A.signInWithEmailAndPassword(auth, C.loginEmail, $("pw").value); }
@@ -438,13 +501,17 @@ async function start() {
     }
     $("pw").value = ""; $("lbtn").disabled = false;
   };
-  let stop;
+  let stop, stopT;
   $("out").hidden = false; $("out").onclick = () => A.signOut(auth);
   A.onAuthStateChanged(auth, u => {
-    if (stop) { stop(); stop = null; }
+    if (stop) { stop(); stopT(); stop = null; }
     $("login").hidden = !!u; $("app").hidden = !u;
-    if (!u) { if ($("dlg").open) $("dlg").close(); $("toast").hidden = true; setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
+    if (!u) { for (const d of ["dlg", "tdlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
     notice("일정을 불러오는 중입니다…"); loadKapt();
+    stopT = D.onSnapshot(tdoc, s => {
+      notice("", "team"); setTeams(s.exists() ? s.data().teams : []);
+      if (!s.exists() && !s.metadata.fromCache && !$("tdlg").open && !$("dlg").open) openTeams();   // 처음 한 번 입력 안내
+    }, e => notice("팀 설정을 불러오지 못했습니다. 새 firestore.rules를 게시했는지 확인하세요. (" + e.code + ")", "team"));
     stop = D.onSnapshot(D.query(col, D.where("deleted", "==", false)), s => {
       notice(s.metadata.fromCache && !s.size ? "서버에 연결하는 중입니다…" : "");
       setEvents(s.docs.map(x => { const v = x.data({ serverTimestamps: "estimate" }); return { ...v, id: x.id, createdAt: v.createdAt?.toDate(), updatedAt: v.updatedAt?.toDate() }; }));

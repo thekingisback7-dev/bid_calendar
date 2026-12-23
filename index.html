@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12294f">
+<title>영업 일정 캘린더</title>
+<script>
+/* ============================================================
+   설정: 자주 바꾸는 값은 모두 여기에 있습니다
+   ============================================================ */
+window.CONFIG = {
+  // Firebase 콘솔 > 프로젝트 설정 > 내 앱 에 나오는 값을 붙여 넣으세요.
+  // 비어 있으면 '미리보기 모드'(예시 데이터, 저장 안 됨)로 열립니다.
+  firebase: {
+    apiKey: "AIzaSyCk5B5Uv81keAQPOhR-XUb39EQpiZsWskc",
+    authDomain: "bid-calendar-ea0eb.firebaseapp.com",
+    projectId: "bid-calendar-ea0eb",
+    appId: "1:139670730187:web:2db96699ed33484156724e"
+  },
+  // 공용 계정 이메일. firestore.rules 와 Firebase 사용자 이메일이 이 값과 같아야 합니다.
+  // 비밀번호는 절대 이 파일에 적지 마세요.
+  loginEmail: "sales-calendar@example.com",
+  // KAPT 입찰공고 대시보드 주소
+  kaptUrl: "https://sskim2439-afk.github.io/kapt-dashboard/index.html",
+  // 팀명 추천 목록. 예: ["1팀", "2팀"]. 비워 두면 한 번 입력한 팀명이 추천됩니다.
+  teams: [],
+  // 일정 종류와 색
+  types: [
+    { name: "PT",         color: "#2257c5" },
+    { name: "협상",       color: "#b84a00" },
+    { name: "현장설명회", color: "#0b7285" },
+    { name: "입찰마감",   color: "#c02636" },
+    { name: "계약",       color: "#16712d" },
+    { name: "기타",       color: "#5b6478" }
+  ]
+};
+</script>
+<style>
+/* 네오현대: PC에 설치된 글꼴을 사용 (라이선스상 글꼴 파일을 웹에 올릴 수 없음). 없으면 맑은 고딕 */
+@font-face{font-family:"CalFont";font-weight:400;src:local("NeoHyundaiR"),local("NeoHyundai R"),local("NeoHyundai-R"),local("네오현대R"),local("네오현대 R"),local("네오현대-R"),local("NeoHyundaiRegular"),local("NeoHyundai Regular"),local("NeoHyundai-Regular"),local("네오현대Regular"),local("네오현대 Regular"),local("네오현대-Regular"),local("NeoHyundai"),local("네오현대")}
+@font-face{font-family:"CalFont";font-weight:700;src:local("NeoHyundaiB"),local("NeoHyundai B"),local("NeoHyundai-B"),local("네오현대B"),local("네오현대 B"),local("네오현대-B"),local("NeoHyundaiBold"),local("NeoHyundai Bold"),local("NeoHyundai-Bold"),local("네오현대Bold"),local("네오현대 Bold"),local("네오현대-Bold")}
+:root{--bg:#f3f5f9;--card:#fff;--text:#1d2538;--muted:#5f6980;--line:#dfe4ee;--brand:#16712d;--navy:#12294f;--today:#eaf6ed;--red:#c02636;--blue:#2257c5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 "CalFont","NeoHyundai","네오현대","NeoHyundaiR","NeoHyundai R","네오현대 R","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #6aa7ff;outline-offset:1px}
+.btn{min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);white-space:nowrap}
+.btn:hover{background:#eef2f8}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.btn.pri:hover{background:#0f5c23}
+.btn.del{color:var(--red)}
+.btn:disabled{opacity:.55;cursor:default}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;margin-right:auto}
+#kaptStat{font-size:13px;color:#cfdaec}
+header .btn{background:transparent;border-color:#5d7296;color:#fff;min-height:34px;padding:4px 12px}
+header .btn:hover{background:#24406f}
+#notice{background:#fff4d6;border-bottom:1px solid #ecd48a;color:#5c4300;padding:8px 20px;font-size:14px}
+main{padding:14px 20px 40px;max-width:1720px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{font-size:21px;margin:0 8px;min-width:150px}
+.seg{display:flex}
+.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:8px 0 0 8px}.seg .btn:last-child{border-radius:0 8px 8px 0;border-left:0}
+.seg .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.sp{flex:1}
+.bar input,.bar select{min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:5px 10px}
+.leg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.leg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 11px;min-height:32px;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.leg button i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.leg button.k i{background:#fff;border:2px dashed #7a869c}
+.leg button[aria-pressed=false]{color:var(--muted);background:transparent;text-decoration:line-through}
+.leg button[aria-pressed=false] i{opacity:.3}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{padding:7px 10px;font-weight:700;font-size:13.5px;border-bottom:1px solid var(--line);background:#f8f9fc}
+.sun{color:var(--red)}.sat{color:var(--blue)}
+.day{min-height:116px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px 8px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.day:nth-child(7n){border-right:0}
+.day.out{background:#f8f9fc}.day.out .dn{opacity:.55}
+.day.today{background:var(--today)}
+.dn{align-self:flex-start;border:0;background:none;padding:1px 6px;border-radius:6px;font-weight:700;font-size:14px}
+.dn:hover{background:#e3e8f1}
+.today .dn{background:var(--brand);color:#fff}
+.wk .day{min-height:440px;gap:7px;padding:6px 7px 12px}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:4px;padding:2px 6px;font-size:13px;line-height:1.45}
+.ev:hover{background:color-mix(in srgb,var(--c) 20%,#fff)}
+.ev b{color:var(--c)}
+.day:not(.w) .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w .ev{padding:7px 9px;font-size:13.5px}
+.w .ev span{display:block}.w .ev .s{font-weight:700;font-size:14.5px}.w .ev .m{color:var(--muted);font-size:13px}
+.ev.k{border:1px dashed #a9b3c6;background:#fff;color:var(--muted)}
+.ev.k b{color:var(--muted)}
+.empty{color:var(--muted);padding:12px 2px}
+dialog{border:0;border-radius:12px;padding:0;width:min(660px,calc(100vw - 20px));max-height:calc(100dvh - 20px);box-shadow:0 20px 60px rgba(10,23,52,.35);color:inherit}
+dialog::backdrop{background:rgba(12,22,46,.5)}
+form h3{margin:0;padding:16px 20px 4px;font-size:18px}
+.grid{padding:8px 20px 4px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.f{grid-column:span 3;display:flex;flex-direction:column;gap:3px;position:relative;min-width:0}
+.f.c2{grid-column:span 2}.f.c4{grid-column:span 4}.f.c6{grid-column:span 6}
+.f label{font-size:13.5px;font-weight:700}.f label em{color:var(--red);font-style:normal}
+.f input,.f select,.f textarea,#pw{width:100%;min-height:40px;border:1px solid #c5cddb;border-radius:8px;padding:7px 10px;background:#fff}
+#sug{position:absolute;top:100%;left:0;right:0;z-index:5;background:#fff;border:1px solid #c5cddb;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,70,.2);max-height:260px;overflow:auto;margin-top:2px}
+#sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 11px}
+#sug button.on,#sug button:hover{background:#e9f0fb}
+#sug small{display:block;color:var(--muted);font-size:13px}
+#kbox{grid-column:span 6;background:#f3f6fb;border-radius:8px;padding:10px 13px;font-size:14px}
+#kbox dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:4px 0 0}#kbox dt{color:var(--muted);font-size:13px}#kbox dd{margin:0;font-weight:700}
+#kbox .link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:2px 0;font-size:13.5px}
+.foot{padding:12px 20px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hist{padding:4px 20px 0;color:var(--muted);font-size:13px}
+.err{color:var(--red);font-size:14px;min-height:0;margin:0}
+#ferr{padding:6px 20px 0}
+#login{min-height:100dvh;display:grid;place-items:center;background:var(--navy);padding:16px}
+#login form{background:#fff;border-radius:12px;padding:28px;width:min(380px,100%);display:grid;gap:12px}
+#login h1{margin:0;font-size:21px}#login p{margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2538;color:#fff;border-radius:8px;padding:11px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);z-index:50}
+#toast button{border:0;background:none;color:#9fd0ff;text-decoration:underline;white-space:nowrap}
+@media(max-width:760px){
+  header,main,#notice{padding-left:12px;padding-right:12px}
+  .bar h2{order:-1;width:100%;margin:0}
+  .sp{display:none}#q{flex:1;min-width:120px}
+  .day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
+  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px}.day:not(.w) .ev .t{display:none}
+  .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
+  .f,.f.c2,.f.c4{grid-column:span 6}.f.h{grid-column:span 3}
+}
+@media print{header .btn,.bar .btn,.bar input,.bar select,#notice,#toast{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form id="lf">
+    <h1>영업 일정 캘린더</h1>
+    <p>공용 비밀번호를 입력하세요.</p>
+    <input type="password" id="pw" aria-label="비밀번호" autocomplete="current-password" required>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn pri" id="lbtn">들어가기</button>
+  </form>
+</div>
+<div id="app" hidden>
+  <header><h1>영업 일정 캘린더</h1><span id="kaptStat"></span><button class="btn" id="out" hidden>로그아웃</button></header>
+  <div id="notice" role="status" hidden></div>
+  <main>
+    <div class="bar">
+      <button class="btn" id="prev" aria-label="이전">◀</button><button class="btn" id="tod">오늘</button><button class="btn" id="next" aria-label="다음">▶</button>
+      <h2 id="ttl" aria-live="polite"></h2>
+      <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button></div>
+      <span class="sp"></span>
+      <select id="ft" aria-label="팀 선택"></select>
+      <input id="q" type="search" placeholder="현장명·담당자 검색" aria-label="현장명·담당자 검색">
+      <button class="btn pri" id="add">+ 일정 등록</button>
+    </div>
+    <div class="leg" id="leg"></div>
+    <div id="cal"></div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="ft1">
+  <form id="ef" novalidate>
+    <h3 id="ft1"></h3>
+    <div class="grid">
+      <div class="f c4"><label for="site">현장명 <em>*</em></label>
+        <input id="site" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="현장명 일부를 입력하면 KAPT 공고가 나옵니다"><div id="sug" role="listbox" hidden></div></div>
+      <div class="f c2"><label for="units">대수 <em>*</em></label><input id="units" type="number" min="1" max="2000" step="1" inputmode="numeric"></div>
+      <div id="kbox"></div>
+      <div class="f c2"><label for="type">일정 내용 <em>*</em></label><select id="type"></select></div>
+      <div class="f c2"><label for="team">팀명 <em>*</em></label><input id="team" maxlength="50" list="teams" autocomplete="off"><datalist id="teams"></datalist></div>
+      <div class="f c2"><label for="manager">담당자 <em>*</em></label><input id="manager" maxlength="50" list="mans" autocomplete="off"><datalist id="mans"></datalist></div>
+      <div class="f c2"><label for="date">날짜 <em>*</em></label><input id="date" type="date" min="2020-01-01" max="2099-12-31"></div>
+      <div class="f c2 h"><label for="start">시작 시간</label><input id="start" type="time"></div>
+      <div class="f c2 h"><label for="end">종료 시간</label><input id="end" type="time"></div>
+      <div class="f"><label for="place">장소</label><input id="place" maxlength="200"></div>
+      <div class="f"><label for="author">작성자 <em>*</em></label><input id="author" maxlength="50" autocomplete="off" placeholder="지금 입력하는 분 이름"></div>
+      <div class="f c6"><label for="memo">메모</label><textarea id="memo" rows="2" maxlength="2000"></textarea></div>
+    </div>
+    <p class="hist" id="hist"></p><p class="err" id="ferr" role="alert"></p>
+    <div class="foot"><button type="button" class="btn del" id="del">삭제</button><span class="sp" style="display:block"></span><button type="button" class="btn" id="cancel">닫기</button><button class="btn pri" id="save">저장</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script type="module">
+const C = window.CONFIG, SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+const DEMO = !C.firebase.apiKey;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const p2 = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+const color = t => (C.types.find(x => x.name === t) || { color: "#5b6478" }).color;
+const S = { events: [], kapt: [], idx: new Map(), view: "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
+const mem = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+/* ---------- 알림 ---------- */
+let tt;
+function toast(msg, act, fn) {
+  const b = $("toast").querySelector("button");
+  $("toast").querySelector("span").textContent = msg;
+  b.hidden = !act; b.textContent = act || ""; b.onclick = () => { $("toast").hidden = true; fn && fn(); };
+  $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => $("toast").hidden = true, act ? 8000 : 4000);
+}
+function notice(m) { $("notice").textContent = m; $("notice").hidden = !m; }
+
+/* ---------- KAPT 연동 ---------- */
+const norm = s => String(s || "").replace(/\(.*?\)|\s|아파트|입주자대표회의/g, "").toLowerCase();
+const nk = (n, u) => norm(n) + "|" + Number(u);
+function setKapt(rows) {
+  S.kapt = rows.filter(r => r.name && r.d1).sort((a, b) => a.d1 < b.d1 ? 1 : -1);
+  S.idx = new Map();
+  for (const r of S.kapt) { const k = nk(r.name, r.units); S.idx.has(k) ? S.idx.get(k).push(r) : S.idx.set(k, [r]); }
+}
+async function loadKapt() {
+  $("kaptStat").textContent = "KAPT 공고 불러오는 중…";
+  try {
+    const res = await fetch(C.kaptUrl, { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const h = await res.text(), a = h.indexOf('<script id="data"'), b = h.indexOf(">", a) + 1;
+    if (a < 0) throw new Error("data");
+    const d = JSON.parse(h.slice(b, h.indexOf("<" + "/script>", b)));
+    setKapt(d.rows); $("kaptStat").textContent = `KAPT 공고 ${d.asof} 기준`;
+  } catch (e) {
+    if (DEMO) { setKapt(demoKapt()); $("kaptStat").textContent = "KAPT 예시 공고"; }
+    else $("kaptStat").textContent = "KAPT 연결 실패 (저장된 공고일로 표시)";
+  }
+  render(); if ($("dlg").open) syncLink();
+}
+// 이름+대수가 같은 최근 2년 공고. 여러 건이면 자동 연결하지 않고 사용자가 고르게 한다.
+function cands(name, units, date) {
+  const base = pd(date || iso(new Date())), lim = iso(new Date(base.getFullYear() - 2, base.getMonth(), base.getDate()));
+  return norm(name) && units ? (S.idx.get(nk(name, units)) || []).filter(r => r.d1 >= lim) : [];
+}
+const snap = r => ({ name: r.name, units: Number(r.units), d1: r.d1, dl: r.dl || r.d1, round: String(r.round || "1"), close: r.close || "", area: r.area || "" });
+// 저장된 연결을 최신 공고 내용으로 갱신해서 돌려준다
+function resolve(e) {
+  if (e.noKapt) return null;
+  if (e.kapt) {
+    const k = e.kapt, m = (S.idx.get(nk(k.name, k.units)) || []).filter(r => r.d1 === k.d1);
+    return m.length === 1 ? snap(m[0]) : k;
+  }
+  const c = cands(e.site, e.units, e.date); return c.length === 1 ? snap(c[0]) : null;
+}
+
+/* ---------- 달력 ---------- */
+function visible() {
+  const q = norm($("q").value), t = $("ft").value;
+  return S.events.filter(e => (!t || e.team === t) && (!q || norm(e.site).includes(q) || norm(e.manager).includes(q)));
+}
+function items() {
+  const by = {}, seen = new Set(), base = visible();
+  const put = (d, x) => (by[d] ||= []).push(x);
+  for (const e of base) if (!S.off.has(e.type)) put(e.date, { e, s: e.start || "00" });
+  if (S.showK) for (const e of base) {
+    const k = resolve(e); if (!k) continue;
+    for (const [d, l] of [[k.dl, `최종공고(${k.round}차)`], [k.close, "KAPT 입찰마감"]]) {
+      const id = d + l + nk(k.name, k.units); if (!d || seen.has(id)) continue; seen.add(id);
+      put(d, { e, k: l, s: "~" });
+    }
+  }
+  for (const d in by) by[d].sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
+  return by;
+}
+function chip(x, w) {
+  const e = x.e, id = esc(e.id);
+  if (x.k) return `<button class="ev k" data-id="${id}" title="${esc(x.k + " · " + e.site + " " + e.units + "대")}"><b>${esc(x.k)}</b> ${esc(e.site)}</button>`;
+  const tm = e.start ? e.start + (w && e.end ? "~" + e.end : "") : "", tip = [tm, e.type, e.site, e.units + "대", e.team, e.manager, e.place].filter(Boolean).join(" · ");
+  const st = `style="--c:${color(e.type)}" data-id="${id}" title="${esc(tip)}"`;
+  if (!w) return `<button class="ev" ${st}>${tm ? `<span class="t">${tm} </span>` : ""}<b>${esc(e.type)}</b> ${esc(e.site)} ${e.units}대</button>`;
+  return `<button class="ev" ${st}><span><b>${esc(e.type)}</b> ${tm}</span><span class="s">${esc(e.site)} ${e.units}대</span><span class="m">${esc(e.team)} · ${esc(e.manager)}</span>${e.place ? `<span class="m">${esc(e.place)}</span>` : ""}</button>`;
+}
+function render() {
+  const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());
+  const first = W ? addD(c, -c.getDay()) : addD(new Date(c.getFullYear(), c.getMonth(), 1), -new Date(c.getFullYear(), c.getMonth(), 1).getDay());
+  const n = W ? 7 : Math.ceil((new Date(c.getFullYear(), c.getMonth(), 1).getDay() + new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate()) / 7) * 7;
+  const last = addD(first, 6);
+  $("ttl").textContent = W ? `${first.getFullYear()}년 ${first.getMonth() + 1}월 ${first.getDate()}일 ~ ${last.getMonth() + 1}월 ${last.getDate()}일` : `${c.getFullYear()}년 ${c.getMonth() + 1}월`;
+  $("vm").setAttribute("aria-pressed", !W); $("vw").setAttribute("aria-pressed", W);
+  const cls = i => i === 0 ? " sun" : i === 6 ? " sat" : "";
+  let h = `<div class="cal${W ? " wk" : ""}">` + DOW.map((d, i) => `<div class="dow${cls(i)}">${d}</div>`).join("");
+  for (let i = 0; i < n; i++) {
+    const d = addD(first, i), k = iso(d), out = !W && d.getMonth() !== c.getMonth();
+    h += `<div class="day${W ? " w" : ""}${out ? " out" : ""}${k === today ? " today" : ""}" data-d="${k}"><button class="dn${cls(i % 7)}" ${k === today ? 'style="color:#fff"' : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 일정 등록">${W ? `${d.getMonth() + 1}/${d.getDate()} (${DOW[i]})` : d.getDate()}</button>${(by[k] || []).map(x => chip(x, W)).join("")}</div>`;
+  }
+  $("cal").innerHTML = h + "</div>";
+  $("leg").innerHTML = C.types.map(t => `<button data-t="${esc(t.name)}" style="--c:${t.color}" aria-pressed="${!S.off.has(t.name)}"><i></i>${esc(t.name)}</button>`).join("") + `<button class="k" data-k="1" aria-pressed="${S.showK}"><i></i>KAPT 공고일·마감일</button>`;
+}
+function lists() {
+  const u = f => [...new Set(S.events.map(e => e[f]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+  const teams = [...new Set([...C.teams, ...u("team")])], v = $("ft").value;
+  $("ft").innerHTML = `<option value="">전체 팀</option>` + teams.map(t => `<option>${esc(t)}</option>`).join(""); $("ft").value = teams.includes(v) ? v : "";
+  $("teams").innerHTML = teams.map(t => `<option value="${esc(t)}">`).join("");
+  $("mans").innerHTML = u("manager").map(t => `<option value="${esc(t)}">`).join("");
+}
+function move(n) {
+  const c = S.cur; S.cur = S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
+}
+$("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
+$("tod").onclick = () => { S.cur = new Date(); render(); };
+const setView = v => { S.view = v; const t = new Date(); if (v === "week" && S.cur.getDate() === 1 && S.cur.getMonth() === t.getMonth() && S.cur.getFullYear() === t.getFullYear()) S.cur = t; render(); };
+$("vm").onclick = () => setView("month"); $("vw").onclick = () => setView("week");
+$("q").oninput = render; $("ft").onchange = render; $("add").onclick = () => openForm();
+$("leg").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.k) S.showK = !S.showK; else S.off.has(b.dataset.t) ? S.off.delete(b.dataset.t) : S.off.add(b.dataset.t);
+  render();
+};
+$("cal").onclick = ev => {
+  const b = ev.target.closest("[data-id]"), d = ev.target.closest("[data-d]");
+  if (b) openForm(S.events.find(e => e.id === b.dataset.id)); else if (d) openForm(null, d.dataset.d);
+};
+
+/* ---------- 입력 창 ---------- */
+$("type").innerHTML = C.types.map(t => `<option>${esc(t.name)}</option>`).join("");
+const F = ["site", "units", "type", "team", "manager", "date", "start", "end", "place", "memo"];
+const when = t => t ? `${iso(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}` : "";
+function openForm(e, date) {
+  S.edit = e || null; S.link = e ? e.kapt : null; S.noK = !!(e && e.noKapt); S.auto = !(e && e.kapt);
+  for (const f of F) $(f).value = e ? e[f] ?? "" : "";
+  if (e && $("type").value !== e.type) { $("type").add(new Option(e.type)); $("type").value = e.type; }
+  if (!e) { $("type").selectedIndex = 0; $("date").value = date || iso(new Date()); }
+  $("author").value = mem.get("calAuthor");
+  $("ft1").textContent = e ? "일정 보기·수정" : "일정 등록"; $("del").hidden = !e; $("ferr").textContent = "";
+  $("hist").textContent = e ? `등록: ${e.createdBy} ${when(e.createdAt)}` + (e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > 999 ? ` / 마지막 수정: ${e.updatedBy} ${when(e.updatedAt)}` : "") : "";
+  hideSug(); syncLink(); $("dlg").showModal(); if (e) $("cancel").focus(); else $("site").focus();
+}
+// 입력한 현장명·대수로 KAPT 연결 상태를 다시 계산한다
+function syncLink() {
+  const n = $("site").value, u = Number($("units").value), box = $("kbox");
+  const c = cands(n, u, $("date").value);
+  if (S.auto && !S.noK) S.link = c.length === 1 ? snap(c[0]) : null;
+  if (S.noK) box.innerHTML = `KAPT 연결을 해제한 일정입니다. <button type="button" class="link" data-a="on">다시 연결</button>`;
+  else if (S.link) {
+    const k = resolve({ kapt: S.link });
+    box.innerHTML = `KAPT 연결됨: ${esc(k.name)} ${k.units}대${k.area ? ` (${esc(k.area)})` : ""} <button type="button" class="link" data-a="off">연결 해제</button><dl><div><dt>1차 공고일</dt><dd>${esc(k.d1)}</dd></div><div><dt>최종공고일</dt><dd>${esc(k.dl)} (${esc(k.round)}차)</dd></div><div><dt>입찰마감일</dt><dd>${esc(k.close || "미정")}</dd></div></dl>`;
+  } else if (c.length > 1) box.innerHTML = `같은 현장명·대수의 공고가 ${c.length}건입니다. 맞는 공고를 고르세요.<br>` + c.map(r => `<button type="button" class="link" data-i="${S.kapt.indexOf(r)}">${esc(r.name)} · ${esc(r.area)} · 1차 공고 ${esc(r.d1)} · ${esc(r.type)}교체</button>`).join("<br>");
+  else box.textContent = n && u ? "일치하는 KAPT 공고가 없습니다. 이대로 저장할 수 있고, 나중에 같은 현장명·대수의 공고가 올라오면 자동으로 연결됩니다." : "현장명과 대수를 입력하면 KAPT 공고일이 연결됩니다.";
+}
+$("kbox").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.i) { S.link = snap(S.kapt[b.dataset.i]); S.auto = false; }
+  else if (b.dataset.a === "off") { S.noK = true; S.link = null; } else { S.noK = false; S.auto = true; }
+  syncLink();
+};
+let sel = -1;
+function hideSug() { $("sug").hidden = true; $("site").setAttribute("aria-expanded", false); $("site").removeAttribute("aria-activedescendant"); sel = -1; }
+function showSug() {
+  const q = norm($("site").value), L = q.length < 2 ? [] : S.kapt.filter(r => norm(r.name).includes(q)).slice(0, 8);
+  if (!L.length) return hideSug();
+  $("sug").innerHTML = L.map((r, i) => `<button type="button" role="option" id="o${i}" tabindex="-1" data-i="${S.kapt.indexOf(r)}">${esc(r.name)} <b>${esc(r.units)}대</b><small>${esc(r.area)} · ${esc(r.type)}교체 · 1차 ${esc(r.d1)} · 최종 ${esc(r.dl)} (${esc(r.round)}차)</small></button>`).join("");
+  $("sug").hidden = false; $("site").setAttribute("aria-expanded", true); sel = -1;
+}
+function pick(i) { const r = S.kapt[i]; $("site").value = r.name; $("units").value = r.units; S.link = snap(r); S.noK = false; S.auto = false; hideSug(); syncLink(); }
+const changed = () => { S.auto = true; S.noK = false; syncLink(); };
+$("site").oninput = () => { changed(); showSug(); }; $("units").oninput = changed; $("date").onchange = syncLink;
+$("site").onblur = () => setTimeout(hideSug, 150);
+$("sug").onmousedown = ev => { ev.preventDefault(); const b = ev.target.closest("button"); if (b) pick(b.dataset.i); };
+$("site").onkeydown = ev => {
+  if (ev.isComposing || $("sug").hidden) return;
+  const o = [...$("sug").children];
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    ev.preventDefault(); sel = (sel + (ev.key === "ArrowDown" ? 1 : -1) + o.length) % o.length;
+    o.forEach((b, i) => b.classList.toggle("on", i === sel)); o[sel].scrollIntoView({ block: "nearest" }); $("site").setAttribute("aria-activedescendant", "o" + sel);
+  } else if (ev.key === "Enter" && sel >= 0) { ev.preventDefault(); pick(o[sel].dataset.i); }
+  else if (ev.key === "Escape") { ev.preventDefault(); hideSug(); }
+};
+$("cancel").onclick = () => $("dlg").close();
+$("ef").addEventListener("input", () => $("ferr").textContent = "");
+
+const latest = () => S.edit && S.events.find(e => e.id === S.edit.id);
+function conflict() {
+  if (!S.edit) return false; const n = latest();
+  if (!n) return !confirm("다른 사용자가 이 일정을 삭제했습니다. 저장하면 다시 살아납니다. 계속할까요?");
+  return +n.updatedAt !== +S.edit.updatedAt && !confirm(`${n.updatedBy} 님이 방금 이 일정을 수정했습니다. 내 내용으로 덮어쓸까요?`);
+}
+async function commit(fn, ok) {
+  $("save").disabled = $("del").disabled = true;
+  const slow = setTimeout(() => $("ferr").textContent = "저장이 지연되고 있습니다. 창을 닫지 말고 네트워크 연결을 확인하세요.", 8000);
+  try { await fn(); $("dlg").close(); ok(); }
+  catch (e) { $("ferr").textContent = e.code === "permission-denied" ? "저장 권한이 없습니다. 다시 로그인하거나 Firebase 보안 규칙을 확인하세요." : "저장하지 못했습니다. 잠시 뒤 다시 시도하세요. (" + (e.code || e.message) + ")"; }
+  finally { clearTimeout(slow); $("save").disabled = $("del").disabled = false; }
+}
+$("ef").onsubmit = ev => {
+  ev.preventDefault(); $("ferr").textContent = "";
+  const v = Object.fromEntries(F.map(f => [f, $(f).value.trim()])), author = $("author").value.trim();
+  const bad = (id, m) => { $("ferr").textContent = m; $(id).focus(); };
+  for (const [id, l] of [["site", "현장명을"], ["units", "대수를"], ["team", "팀명을"], ["manager", "담당자를"], ["date", "날짜를"]]) if (!v[id]) return bad(id, l + " 입력하세요.");
+  v.units = Number(v.units);
+  if (!Number.isInteger(v.units) || v.units < 1 || v.units > 2000) return bad("units", "대수는 1~2000 사이의 정수로 입력하세요.");
+  if (v.end && !v.start) return bad("start", "시작 시간도 입력하세요.");
+  if (v.end && v.end <= v.start) return bad("end", "종료 시간은 시작 시간보다 늦어야 합니다.");
+  if (!author) return bad("author", "작성자를 입력하세요.");
+  if (conflict()) return;
+  mem.set("calAuthor", author);
+  const doc = { ...v, kapt: S.noK ? null : S.link, noKapt: S.noK, deleted: false, updatedBy: author }, id = S.edit && S.edit.id;
+  commit(() => id ? db.update(id, doc) : db.add({ ...doc, createdBy: author }), () => toast(id ? "수정했습니다." : "등록했습니다."));
+};
+$("del").onclick = () => {
+  const a = $("author").value.trim(), e = S.edit;
+  if (!a) { $("ferr").textContent = "작성자를 입력한 뒤 삭제하세요."; return $("author").focus(); }
+  if (!confirm(`${e.site} ${e.type} 일정을 삭제할까요?`)) return;
+  commit(() => db.update(e.id, { deleted: true, updatedBy: a }), () => toast("삭제했습니다.", "되돌리기", () => db.update(e.id, { deleted: false, updatedBy: a }).catch(() => toast("되돌리지 못했습니다."))));
+};
+function setEvents(L) { S.events = L; lists(); render(); }
+
+/* ---------- 저장소: 미리보기(메모리) / Firebase ---------- */
+let db;
+function demoKapt() {
+  const t = new Date(), d = n => iso(addD(t, n)), r = (name, units, area, d1, dl, round, close) => ({ name, units, area, type: "전부", d1, dl, round, close });
+  return [r("예시한빛마을1단지", 24, "경기", d(-30), d(-12), "2", d(2)), r("예시푸른숲아파트", 12, "서울", d(-9), d(-9), "1", d(5)), r("예시강변타운", 18, "부산", d(-48), d(-6), "3", "")];
+}
+function demoDb() {
+  const t = new Date(), k = demoKapt(), mk = (i, n, type, site, units, team, manager, start, end, place, kp) => ({ id: "d" + i, date: iso(addD(t, n)), type, site, units, team, manager, start, end, place, memo: "", kapt: kp ? snap(kp) : null, noKapt: !kp, createdBy: "예시", updatedBy: "예시", createdAt: t, updatedAt: t });
+  let L = [mk(1, 0, "PT", k[0].name, 24, "예시 1팀", "김예시", "14:00", "15:00", "관리사무소 회의실", k[0]), mk(2, 1, "협상", k[2].name, 18, "예시 2팀", "이예시", "10:30", "", "", k[2]), mk(3, 1, "현장설명회", k[1].name, 12, "예시 1팀", "박예시", "15:00", "", "단지 정문", k[1]), mk(4, -2, "협상", "예시오피스타워", 6, "예시 3팀", "최예시", "11:00", "12:00", "본사", null), mk(5, 6, "계약", "예시오피스타워", 6, "예시 3팀", "최예시", "16:00", "", "", null)];
+  const push = () => setEvents(L.filter(e => !e.deleted)); push();
+  return { async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
+}
+async function start() {
+  if (DEMO) { $("app").hidden = false; notice("미리보기 모드입니다. 예시 데이터이며 입력한 내용은 새로고침하면 사라집니다. Firebase 설정을 넣으면 실제로 저장됩니다."); db = demoDb(); return loadKapt(); }
+  $("login").hidden = false; $("lbtn").disabled = true;
+  let A, D;
+  try {
+    const [m, a, d] = await Promise.all(["app", "auth", "firestore"].map(x => import(SDK + `firebase-${x}.js`)));
+    A = a; D = d; const app = m.initializeApp(C.firebase);
+    // 브라우저를 닫으면 로그아웃
+    var auth = a.initializeAuth(app, { persistence: a.browserSessionPersistence }), fs = d.getFirestore(app);
+  } catch (e) { $("lerr").textContent = "Firebase에 연결하지 못했습니다. 회사망 차단 여부와 설정값을 확인하세요."; return; }
+  $("lbtn").disabled = false; $("pw").focus();
+  const col = D.collection(fs, "schedules"), now = D.serverTimestamp;
+  db = { add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
+  $("lf").onsubmit = async ev => {
+    ev.preventDefault(); $("lerr").textContent = ""; $("lbtn").disabled = true;
+    try { await A.signInWithEmailAndPassword(auth, C.loginEmail, $("pw").value); }
+    catch (e) {
+      $("lerr").textContent = { "auth/invalid-credential": "비밀번호가 맞지 않습니다.", "auth/wrong-password": "비밀번호가 맞지 않습니다.", "auth/too-many-requests": "여러 번 틀려 잠시 차단되었습니다. 몇 분 뒤 다시 시도하세요.", "auth/network-request-failed": "네트워크에 연결하지 못했습니다. 회사망 차단 여부를 확인하세요." }[e.code] || "로그인하지 못했습니다. (" + e.code + ")";
+    }
+    $("pw").value = ""; $("lbtn").disabled = false;
+  };
+  let stop;
+  $("out").hidden = false; $("out").onclick = () => A.signOut(auth);
+  A.onAuthStateChanged(auth, u => {
+    if (stop) { stop(); stop = null; }
+    $("login").hidden = !!u; $("app").hidden = !u;
+    if (!u) { if ($("dlg").open) $("dlg").close(); $("toast").hidden = true; setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
+    notice("일정을 불러오는 중입니다…"); loadKapt();
+    stop = D.onSnapshot(D.query(col, D.where("deleted", "==", false)), s => {
+      notice(s.metadata.fromCache && !s.size ? "서버에 연결하는 중입니다…" : "");
+      setEvents(s.docs.map(x => { const v = x.data({ serverTimestamps: "estimate" }); return { ...v, id: x.id, createdAt: v.createdAt?.toDate(), updatedAt: v.updatedAt?.toDate() }; }));
+    }, e => notice(e.code === "permission-denied" ? "일정을 볼 권한이 없습니다. Firebase 보안 규칙의 이메일이 맞는지 확인하세요." : "일정을 불러오지 못했습니다. (" + e.code + ")"));
+  });
+}
+render(); start();
+</script>
+</body>
+</html>

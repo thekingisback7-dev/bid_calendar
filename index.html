@@ -483,6 +483,9 @@ $("del").onclick = () => {
   commit(() => db.update(e.id, { deleted: true, updatedBy: a }), () => toast("삭제했습니다.", "되돌리기", () => db.update(e.id, { deleted: false, updatedBy: a }).catch(() => toast("되돌리지 못했습니다."))));
 };
 /* ---------- 팀 설정 ---------- */
+// "김대영 상무 홍길동" → ["김대영 상무", "홍길동"]: 직함은 앞 이름에 붙인다
+const TITLE = /^(회장|부회장|사장|부사장|전무|상무|상무보|이사|본부장|실장|담당|지사장|팀장|파트장|부장|차장|과장|대리|주임|사원|수석|책임|선임|매니저|프로)$/;
+const people = t => [...new Set(t.split(/[\s,]+/).filter(Boolean).reduce((L, x) => { if (TITLE.test(x) && L.length) L[L.length - 1] += " " + x; else L.push(x); return L; }, []))];
 function openTeams() {
   $("ttxt").value = S.teams.map(t => `${t.name} / ${t.lead} / ${t.members.join(" ")}`).join("\n");
   $("terr").textContent = ""; $("tdlg").showModal();
@@ -495,7 +498,7 @@ $("tf").onsubmit = async ev => {
     if (p.length === 2) p.push("");   // 담당자를 비우면 팀장 본인이 담당자
     if (p.length !== 3 || !p[0] || !p[1]) return err(`'팀명 / 팀장 / 담당자' 형식으로 적어 주세요: ${l}`);
     if (T.some(t => t.name === p[0])) return err(`팀명이 겹칩니다: ${p[0]}`);
-    const members = p[2] ? [...new Set(p[2].split(/[\s,]+/).filter(Boolean))] : [p[1]];
+    const members = p[2] ? people(p[2]) : [p[1]];
     if ([p[0], p[1], ...members].some(x => x.length > 50)) return err(`이름은 50자까지 쓸 수 있습니다: ${l}`);
     T.push({ name: p[0], lead: p[1], members });
   }

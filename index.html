@@ -25,6 +25,8 @@ window.CONFIG = {
   // KAPT 입찰공고 대시보드 주소
   kaptUrl: "https://sskim2439-afk.github.io/kapt-dashboard/index.html",
   // 팀·팀장·담당자 명단은 여기에 적지 않습니다(공개 파일). 로그인 후 화면의 '팀 설정'에서 관리합니다.
+  // 팀 타일 색. '팀 설정'에 적은 팀 순서대로 적용됩니다 (초록, 황금, 파랑, 보라, …)
+  teamColors: ["#27935a", "#c08400", "#3566d6", "#6b46b8", "#0b7f8c", "#b5477a"],
   // 일정 종류와 색
   // site: "none" = 현장과 무관(제목만 입력), "option" = 현장명·대수 선택 입력, 없으면 현장명·대수 필수
   types: [
@@ -40,9 +42,9 @@ window.CONFIG = {
 };
 </script>
 <style>
-/* 네오현대: PC에 설치된 글꼴을 사용 (라이선스상 글꼴 파일을 웹에 올릴 수 없음). 없으면 맑은 고딕 */
-@font-face{font-family:"CalFont";font-weight:400;src:local("NeoHyundaiR"),local("NeoHyundai R"),local("NeoHyundai-R"),local("네오현대R"),local("네오현대 R"),local("네오현대-R"),local("NeoHyundaiRegular"),local("NeoHyundai Regular"),local("NeoHyundai-Regular"),local("네오현대Regular"),local("네오현대 Regular"),local("네오현대-Regular"),local("NeoHyundai"),local("네오현대")}
-@font-face{font-family:"CalFont";font-weight:700;src:local("NeoHyundaiB"),local("NeoHyundai B"),local("NeoHyundai-B"),local("네오현대B"),local("네오현대 B"),local("네오현대-B"),local("NeoHyundaiBold"),local("NeoHyundai Bold"),local("NeoHyundai-Bold"),local("네오현대Bold"),local("네오현대 Bold"),local("네오현대-Bold")}
+/* 네오현대: PC에 설치된 글꼴을 사용 (라이선스상 글꼴 파일을 웹에 올릴 수 없음). 없으면 모양이 가장 비슷한 나눔스퀘어 네오(네이버 배포)를 내려받아 표시 */
+@font-face{font-family:"CalFont";font-weight:400;font-display:swap;src:local("NeoHyundaiR"),local("NeoHyundai R"),local("NeoHyundai-R"),local("네오현대R"),local("네오현대 R"),local("네오현대-R"),local("NeoHyundaiRegular"),local("NeoHyundai Regular"),local("NeoHyundai-Regular"),local("네오현대Regular"),local("네오현대 Regular"),local("네오현대-Regular"),local("NeoHyundai"),local("네오현대"),url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-bRg.woff2") format("woff2")}
+@font-face{font-family:"CalFont";font-weight:700;font-display:swap;src:local("NeoHyundaiB"),local("NeoHyundai B"),local("NeoHyundai-B"),local("네오현대B"),local("네오현대 B"),local("네오현대-B"),local("NeoHyundaiBold"),local("NeoHyundai Bold"),local("NeoHyundai-Bold"),local("네오현대Bold"),local("네오현대 Bold"),local("네오현대-Bold"),url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-cBd.woff2") format("woff2")}
 :root{--bg:#f3f5f9;--card:#fff;--text:#1d2538;--muted:#5f6980;--line:#dfe4ee;--brand:#16712d;--navy:#12294f;--today:#eaf6ed;--red:#c02636;--blue:#2257c5}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -56,13 +58,14 @@ button{cursor:pointer}
 .btn.pri:hover{background:#0f5c23}
 .btn.del{color:var(--red)}
 .btn:disabled{opacity:.55;cursor:default}
-header{background:#fff;color:var(--navy);border-bottom:3px solid var(--navy);padding:12px 20px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
-header h1{font-size:19px;margin:0;margin-right:auto}
+header{background:#fff;color:var(--navy);border-bottom:3px solid var(--navy);padding:14px max(20px,calc((100% - 1720px)/2 + 20px)) 13px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:26px;line-height:1;letter-spacing:-.02em;margin:0 auto 0 0;align-self:flex-end;padding:0 0 0 18px;margin-bottom:-2px;position:relative}
+header h1::before{content:"";position:absolute;left:0;bottom:2px;height:42px;border-left:1px solid #c5cddb}
 #kaptStat{font-size:13px;color:var(--muted)}
-.logo{display:block;height:38px;width:auto}
-#login .logo{height:44px;justify-self:start}
+.logo{display:block;height:42px;width:auto}
+#login .logo{height:auto;width:min(270px,100%);justify-self:center}
 header .btn{min-height:34px;padding:4px 12px}
-#notice{background:#fff4d6;border-bottom:1px solid #ecd48a;color:#5c4300;padding:8px 20px;font-size:14px}
+#notice{background:#fff4d6;border-bottom:1px solid #ecd48a;color:#5c4300;padding:8px max(20px,calc((100% - 1720px)/2 + 20px));font-size:14px}
 main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .bar h2{font-size:21px;margin:0 8px;min-width:150px}
@@ -92,8 +95,10 @@ main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .ev:hover{background:color-mix(in srgb,var(--c) 20%,#fff)}
 .ev b{color:var(--c)}
 .day:not(.w) .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{display:inline-block;background:var(--t);color:#fff;font-weight:700;font-size:12px;line-height:1.35;border-radius:5px;padding:1px 7px;margin-right:5px}
+.day:not(.w) .ev:not(.k){white-space:normal;padding:3px 5px}.day:not(.w) .ev span+span{white-space:nowrap}
 .w .ev{padding:7px 9px;font-size:13.5px}
-.w .ev span{display:block}.w .ev .s{font-weight:700;font-size:14.5px}.w .ev .m{color:var(--muted);font-size:13px}
+.w .ev span{display:block}.w .ev .tm{display:inline-block;font-size:13px;margin:0 0 3px;padding:2px 9px}.w .ev .s{font-weight:700;font-size:14.5px}.w .ev .m{color:var(--muted);font-size:13px}
 .ev.k{border:1px dashed #a9b3c6;background:#fff;color:var(--muted)}
 .ev.k b{color:var(--muted)}
 .empty{color:var(--muted);padding:12px 2px}
@@ -117,17 +122,17 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 .err{color:var(--red);font-size:14px;min-height:0;margin:0}
 #ferr{padding:6px 20px 0}
 #login{min-height:100dvh;display:grid;place-items:center;background:var(--navy);padding:16px}
-#login form{background:#fff;border-radius:12px;padding:28px;width:min(380px,100%);display:grid;gap:12px}
-#login h1{margin:0;font-size:21px}#login p{margin:0}
+#login form{background:#fff;border-radius:12px;padding:36px 32px 32px;width:min(400px,100%);display:grid;gap:12px;text-align:center}
+#login h1{margin:10px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:min(25px,6.3vw);line-height:1.2;letter-spacing:-.02em;color:var(--navy);white-space:nowrap}#login p{margin:0;text-align:left}#login p:not(.err){margin:8px 0 -6px}#login p:not(.err){color:var(--muted)}#login .btn{min-height:44px}#pw{min-height:44px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2538;color:#fff;border-radius:8px;padding:11px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);z-index:50}
 #toast button{border:0;background:none;color:#9fd0ff;text-decoration:underline;white-space:nowrap}
 @media(max-width:760px){
   header,main,#notice{padding-left:12px;padding-right:12px}
-  .logo{height:28px}header h1{font-size:17px;width:100%;order:1}#kaptStat{order:2;margin-right:auto}header .btn{order:3}
+  .logo{height:28px}header h1{font-size:20px;width:100%;order:1;padding:4px 0 2px;margin:0}header h1::before{display:none}#kaptStat{order:2;margin-right:auto}header .btn{order:3}
   .bar h2{order:-1;width:100%;margin:0}
   .sp{display:none}#q{flex:1;min-width:120px}
   .day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
-  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}
+  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
   .f,.f.c2,.f.c4{grid-column:span 6}.f.h{grid-column:span 3}
 }
@@ -207,6 +212,7 @@ const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y,
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const color = t => (C.types.find(x => x.name === t) || { color: "#5b6478" }).color;
+const teamTile = t => { const i = S.teams.findIndex(x => x.name === t); return `<span class="tm" style="--t:${i < 0 ? "#6b7488" : C.teamColors[i % C.teamColors.length]}">${esc(t)}</span>`; };
 const S = { events: [], teams: [], kapt: [], idx: new Map(), view: "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
 
 /* ---------- 알림 ---------- */
@@ -285,8 +291,8 @@ function chip(x, w) {
   const tip = [e.type, tm || "시간 미정", e.team, name, e.manager, e.place].filter(Boolean).join(" · ");
   const st = `style="--c:${color(e.type)}" data-id="${id}" title="${esc(tip)}"`;
   // 월간: 시간·일정 내용·팀명 / 주간: 여기에 현장명(제목)·담당자·장소 추가
-  if (!w) return `<button class="ev" ${st}>${tm} <b>${esc(e.type)}</b> ${esc(e.team)}</button>`;
-  return `<button class="ev" ${st}><span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(e.team)}</span><span>${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
+  if (!w) return `<button class="ev" ${st}>${teamTile(e.team)}<span>${tm} <b>${esc(e.type)}</b></span></button>`;
+  return `<button class="ev" ${st}>${teamTile(e.team)}<span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
 }
 function render() {
   const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());

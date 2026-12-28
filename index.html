@@ -136,7 +136,7 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 #ferr{padding:6px 20px 0}
 #login{min-height:100dvh;display:grid;place-items:center;background:var(--navy);padding:16px}
 #login form{background:#fff;border-radius:12px;padding:36px 32px 32px;width:min(400px,100%);display:grid;gap:12px;text-align:center}
-#login h1{margin:10px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:min(25px,6.3vw);line-height:1.2;letter-spacing:-.02em;color:var(--navy);white-space:nowrap}#login p{margin:0;text-align:left}#login p:not(.err){margin:8px 0 -6px}#login p:not(.err){color:var(--muted)}#login .btn{min-height:44px}#pw{min-height:44px}
+#login h1{margin:10px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:min(25px,6.3vw);line-height:1.2;letter-spacing:-.02em;color:var(--navy);white-space:nowrap}#login p{margin:0;text-align:left}#login p:not(.err){margin:8px 0 -6px}#login p:not(.err){color:var(--muted)}#login .btn{min-height:44px}#kl{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px;justify-self:start}#keep{width:19px;height:19px;margin:0;accent-color:var(--brand)}#pw{min-height:44px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2538;color:#fff;border-radius:8px;padding:11px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);z-index:50}
 #toast button{border:0;background:none;color:#9fd0ff;text-decoration:underline;white-space:nowrap}
 @media(max-width:760px){
@@ -154,11 +154,12 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 </head>
 <body>
 <div id="login" hidden>
-  <form id="lf">
+  <form id="lf" hidden>
     <img class="logo" id="logo2" alt="현대엘리베이터">
     <h1>리모델링영업 일정 캘린더</h1>
     <p>공용 비밀번호를 입력하세요.</p>
     <input type="password" id="pw" aria-label="비밀번호" autocomplete="current-password" required>
+    <label id="kl"><input type="checkbox" id="keep"> 이 기기에서 로그인 유지</label>
     <p class="err" id="lerr" role="alert"></p>
     <button class="btn pri" id="lbtn">들어가기</button>
   </form>
@@ -531,16 +532,16 @@ async function start() {
   try {
     const [m, a, d] = await Promise.all(["app", "auth", "firestore"].map(x => import(SDK + `firebase-${x}.js`)));
     A = a; D = d; const app = m.initializeApp(C.firebase);
-    // 브라우저를 닫으면 로그아웃
-    var auth = a.initializeAuth(app, { persistence: a.browserSessionPersistence }), fs = d.getFirestore(app);
-  } catch (e) { $("lerr").textContent = "Firebase에 연결하지 못했습니다. 회사망 차단 여부와 설정값을 확인하세요."; return; }
-  $("lbtn").disabled = false; $("pw").focus();
+    // '로그인 유지'를 체크하면 이 기기에 남고, 아니면 브라우저를 닫을 때 로그아웃된다
+    var auth = a.initializeAuth(app, { persistence: [a.browserLocalPersistence, a.browserSessionPersistence] }), fs = d.getFirestore(app);
+  } catch (e) { $("lf").hidden = false; $("lerr").textContent = "Firebase에 연결하지 못했습니다. 회사망 차단 여부와 설정값을 확인하세요."; return; }
+  $("lbtn").disabled = false;
   const col = D.collection(fs, "schedules"), now = D.serverTimestamp;
   const tdoc = D.doc(fs, "config", "teams");
   db = { setTeams: T => D.setDoc(tdoc, { teams: T, updatedAt: now() }), add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
   $("lf").onsubmit = async ev => {
     ev.preventDefault(); $("lerr").textContent = ""; $("lbtn").disabled = true;
-    try { await A.signInWithEmailAndPassword(auth, C.loginEmail, $("pw").value); }
+    try { await A.setPersistence(auth, $("keep").checked ? A.browserLocalPersistence : A.browserSessionPersistence); await A.signInWithEmailAndPassword(auth, C.loginEmail, $("pw").value); }
     catch (e) {
       $("lerr").textContent = { "auth/invalid-credential": "비밀번호가 맞지 않습니다.", "auth/wrong-password": "비밀번호가 맞지 않습니다.", "auth/too-many-requests": "여러 번 틀려 잠시 차단되었습니다. 몇 분 뒤 다시 시도하세요.", "auth/network-request-failed": "네트워크에 연결하지 못했습니다. 회사망 차단 여부를 확인하세요." }[e.code] || "로그인하지 못했습니다. (" + e.code + ")";
     }
@@ -550,7 +551,7 @@ async function start() {
   $("out").hidden = false; $("out").onclick = () => A.signOut(auth);
   A.onAuthStateChanged(auth, u => {
     if (stop) { stop(); stopT(); stop = null; }
-    $("login").hidden = !!u; $("app").hidden = !u;
+    $("login").hidden = !!u; $("lf").hidden = false; $("app").hidden = !u;
     if (!u) { for (const d of ["dlg", "tdlg", "vdlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
     notice("일정을 불러오는 중입니다…"); loadKapt();
     stopT = D.onSnapshot(tdoc, s => {

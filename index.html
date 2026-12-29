@@ -157,6 +157,11 @@ body.side #cal{padding-right:392px}.day.sel{box-shadow:inset 0 0 0 3px #6aa7ff}
 .xw{border:1px solid var(--line);border-radius:10px;background:#fafbfd}.xw summary{padding:9px 12px;cursor:pointer;font-weight:700}.xw summary small{font-weight:400;color:var(--muted);font-size:13.5px;margin-right:8px}
 .xw .xr{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 #q{flex:0 1 200px;min-width:120px}.bar .sp{flex:1 1 0}
+main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
+#zb{display:none}#cal>div{zoom:var(--z,1)}
+/* 좁은 화면의 월간을 확대하면 칸도 함께 넓어지고 옆으로 밀어서 본다 */
+#cal.wide{overflow-x:auto;touch-action:pan-x pan-y}#cal.wide>.cal{width:calc(100% * var(--z))}
+@media(max-width:1000px){#zb{display:flex;margin-left:auto}#zb .btn{min-width:42px;padding:4px 8px;border-radius:0}#zb .btn+.btn{border-left:0}#zb .btn:first-child{border-radius:8px 0 0 8px}#zb .btn:last-child{border-radius:0 8px 8px 0}#zr{min-width:56px;font-size:13.5px}}
 #scope{display:flex;gap:5px;flex-wrap:wrap}#scope button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:4px 12px;white-space:nowrap}#scope button:hover{background:#eef2f8}
 #scope button[aria-pressed=true]{background:var(--t,var(--navy));border-color:var(--t,var(--navy));color:#fff;font-weight:700}
 .yb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.yb span{flex:1;color:var(--muted);font-size:14px;min-width:200px}
@@ -217,6 +222,7 @@ body.side #cal{padding-right:392px}.day.sel{box-shadow:inset 0 0 0 3px #6aa7ff}
   <main>
     <div class="bar">
       <button class="btn" id="prev" aria-label="이전">◀</button><button class="btn" id="tod">오늘</button><button class="btn" id="next" aria-label="다음">▶</button>
+      <div id="zb" role="group" aria-label="달력 크기"><button class="btn" id="zo" aria-label="축소">−</button><button class="btn" id="zr" aria-label="원래 크기로">100%</button><button class="btn" id="zi" aria-label="확대">+</button></div>
       <h2 id="ttl" aria-live="polite"></h2>
       <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button><button class="btn" id="vy">전사 일정</button></div>
       <span class="sp"></span>
@@ -437,6 +443,7 @@ function renderYear() {
   S.by = {}; if ($("ddlg").open) $("ddlg").close();
 }
 function render() {
+  applyZoom();
   const Y = S.view === "year"; $("vy").setAttribute("aria-pressed", Y); $("leg").hidden = $("scope").hidden = Y; $("yb").hidden = !Y; $("yup").hidden = $("ytpl").hidden = !S.admin;
   if (Y) { $("vm").setAttribute("aria-pressed", false); $("vw").setAttribute("aria-pressed", false); renderYear(); return markDay(); }
   const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());
@@ -471,6 +478,47 @@ function lists() {
 function move(n) {
   const c = S.cur; S.cur = S.view === "year" ? new Date(c.getFullYear() + n, c.getMonth(), 1) : S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
 }
+/* ---------- 달력 확대·축소 (좁은 화면: 버튼과 두 손가락) ---------- */
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+let zoom = Math.min(2, Math.max(.6, Number(store("calZoom")) || 1));
+const phone = () => innerWidth <= 1000;
+function setZoom(z, px) {   // px: 화면에서 기준으로 삼을 가로 위치
+  const c = $("cal"), x = (px ?? innerWidth / 2) - c.getBoundingClientRect().left, was = zoom; zoom = Math.min(2, Math.max(.6, z));
+  const at = (c.scrollLeft + x) / (c.classList.contains("wide") ? was : 1); applyZoom();
+  if (c.classList.contains("wide")) c.scrollLeft = at * zoom - x;
+}
+function applyZoom() {
+  const z = phone() ? zoom : 1; $("cal").style.setProperty("--z", z); $("cal").classList.toggle("wide", z > 1.01 && S.view === "month");
+  $("zr").textContent = Math.round(z * 100) + "%"; $("zo").disabled = z <= .6; $("zi").disabled = z >= 2;
+}
+const stepZoom = d => { setZoom(Math.round((zoom + d) * 10) / 10); store("calZoom", zoom); };
+$("zo").onclick = () => stepZoom(-.1); $("zi").onclick = () => stepZoom(.1); $("zr").onclick = () => { setZoom(1); store("calZoom", 1); };
+addEventListener("resize", applyZoom);
+// 화면 전체가 이미 확대된 상태라면 휴대폰 기본 동작에 맡겨 다시 줄일 수 있게 한다
+const native = () => (window.visualViewport ? visualViewport.scale : 1) > 1.02;
+if (window.visualViewport) visualViewport.addEventListener("resize", () => $("cal").classList.toggle("nat", native()));
+let pin = null; const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+$("cal").addEventListener("touchstart", ev => { if (ev.touches.length === 2 && phone() && !native()) pin = { d: gap(ev.touches), z: zoom }; }, { passive: true });
+$("cal").addEventListener("touchmove", ev => {
+  if (!pin || ev.touches.length !== 2) return; if (ev.cancelable) ev.preventDefault();
+  setZoom(pin.z * gap(ev.touches) / pin.d, (ev.touches[0].clientX + ev.touches[1].clientX) / 2);
+}, { passive: false });
+for (const t of ["touchend", "touchcancel"]) $("cal").addEventListener(t, () => { if (!pin) return; pin = null; setZoom(Math.round(zoom * 20) / 20); store("calZoom", zoom); });
+// 휴대폰: 달력을 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 (월간·주간·전사 일정 공통)
+let sw = null;
+$("cal").addEventListener("touchstart", ev => {
+  const t = ev.touches[0]; sw = ev.touches.length === 1 && !native() && !$("cal").classList.contains("wide") && t.clientX > 20 && t.clientX < innerWidth - 20 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;   // 화면 끝에서 시작하면 휴대폰의 '뒤로 가기'에 양보
+}, { passive: true });
+$("cal").addEventListener("touchcancel", () => sw = null);
+$("cal").addEventListener("touchend", ev => {
+  if (!sw || ev.touches.length) return sw = null;
+  const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, ms = Date.now() - sw.at; sw = null;
+  if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.6 || ms > 800) return;   // 위아래 스크롤이나 짧은 누름은 무시
+  ev.preventDefault(); const n = dx < 0 ? 1 : -1;
+  for (const d of ["vdlg", "ddlg"]) if ($(d).open) $(d).close();
+  move(n);
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) $("cal").animate([{ transform: `translateX(${n * 45}px)`, opacity: .35 }, { transform: "none", opacity: 1 }], { duration: 170, easing: "ease-out" });
+}, { passive: false });
 $("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
 $("tod").onclick = () => { S.cur = new Date(); render(); };
 const setView = v => { S.view = v; const t = new Date(); if (v === "week" && S.cur.getDate() === 1 && S.cur.getMonth() === t.getMonth() && S.cur.getFullYear() === t.getFullYear()) S.cur = t; render(); };

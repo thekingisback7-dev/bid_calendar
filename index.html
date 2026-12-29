@@ -161,11 +161,21 @@ body.side #cal{padding-right:392px}.day.sel{box-shadow:inset 0 0 0 3px #6aa7ff}
 .pk b{display:block;font-weight:400;font-size:14.5px;color:var(--text);background:#fff;border:1px solid #c5cddb;border-radius:8px;padding:5px 12px;min-width:42px;text-align:center}
 .pk input:checked+b{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}.pk input:focus-visible+b{outline:3px solid #6aa7ff}
 .xr .nx{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--brand);font-weight:700}
+.xr .xco{grid-column:1/-1;display:flex;align-items:center;gap:9px;width:fit-content;cursor:pointer}.xr .xco input{width:46px;height:34px;min-height:0;padding:3px;cursor:pointer}.xw summary i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
 .xr .xb{grid-column:span 4;display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted)}
 .xtab,.xadds{display:flex;gap:8px;padding:10px 20px 0}.xtab .btn{flex:1}.xtab .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
-.xw{border:1px solid var(--line);border-radius:10px;background:#fafbfd}.xw summary{padding:9px 12px;cursor:pointer;font-weight:700}.xw summary small{font-weight:400;color:var(--muted);font-size:13.5px;margin-right:8px}
+.xw{border:1px solid var(--line);border-radius:10px;background:#fafbfd}.xw summary{list-style:none;display:flex;align-items:center;padding:7px 8px 7px 12px;min-height:46px;cursor:pointer;font-weight:700}.xw summary small{font-weight:400;color:var(--muted);font-size:13.5px;margin-right:8px}
+.xw summary::-webkit-details-marker{display:none}.xw summary small{flex:none}.xw summary i{flex:none}.sn{flex:1;min-width:0}.mv{flex:none;display:flex;gap:4px;margin-left:8px}.mv .btn{min-height:32px;padding:2px 10px}
+@media(max-width:760px){.xw summary{flex-wrap:wrap}.sn{flex-basis:55%}}
 .xw .xr{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 #q{flex:0 1 200px;min-width:120px}.bar .sp{flex:1 1 0}
+/* 날짜 칸 안의 글씨 크기 (PC). 키우거나 줄이려면 여기 숫자를 바꾸세요 */
+@media(min-width:761px){
+  .day:not(.w) .ev,.day:not(.w) .ev:not(.k){font-size:11.5px;line-height:1.4;padding:2px 5px}
+  .day:not(.w) .tm{font-size:10.5px;padding:1px 6px;margin-right:4px}.day:not(.w) .dn{font-size:13px}.day:not(.w) .hol{font-size:11.5px}
+  .day.dense:not(.w) .ev,.day.dense:not(.w) .ev:not(.k){font-size:11px;padding:1px 4px}.day.dense:not(.w) .tm{font-size:10px;padding:0 5px}
+  .day.w .ev{font-size:12.5px;padding:6px 8px}.day.w .ev .s{font-size:13px}.day.w .ev .m{font-size:12px}.day.w .tm{font-size:12px}.day.w .dn{font-size:13px}.day.w .hol{font-size:12px}
+}
 main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
 #zb{display:none}#cal>div{zoom:var(--z,1)}
 /* 좁은 화면의 월간을 확대하면 칸도 함께 넓어지고 옆으로 밀어서 본다 */
@@ -173,6 +183,7 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
 @media(max-width:1000px){#zb{display:flex;margin-left:auto}#zb .btn{min-width:42px;padding:4px 8px;border-radius:0}#zb .btn+.btn{border-left:0}#zb .btn:first-child{border-radius:8px 0 0 8px}#zb .btn:last-child{border-radius:0 8px 8px 0}#zr{min-width:56px;font-size:13.5px}}
 #scope{display:flex;gap:5px;flex-wrap:wrap}#scope button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:4px 12px;white-space:nowrap}#scope button:hover{background:#eef2f8}
 #scope button[aria-pressed=true]{background:var(--t,var(--navy));border-color:var(--t,var(--navy));color:#fff;font-weight:700}
+.ho{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 10px;padding:6px 13px;border-top:1px solid var(--line);font-size:13.5px;color:#7b8498;background:#fafbfc}.ho small{white-space:nowrap;display:inline-block;color:var(--red);font-size:12.5px;margin-left:7px}
 .rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-bottom:12px}
 .rc{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:11px 14px;line-height:1.5}.rc:hover{background:#f7f9fd}
 .rc b{font-size:16px;font-weight:700}.rc span{display:block}.rc .rw{color:var(--c);font-weight:700;font-size:14px}.rc .rm{color:#414b61;font-size:14px;margin-top:3px}
@@ -413,19 +424,24 @@ function items() {
   return by;
 }
 // 전사 일정이 그 날짜(k)에 있는지
-const fixedOn = (f, k) => !(f.skip || []).includes(k) && (f.repeat === "once" ? k >= f.from && k <= (f.to || f.from) : f.days.includes(pd(k).getDay()) && (!f.weeks.length || f.weeks.includes(weekNo(k))) && k >= f.from && (!f.to || k <= f.to));
-// 몇 주차인지. 한 주는 월~일이고, 그 주의 목요일이 속한 달의 주차로 센다 (한 주가 두 달에 걸쳐도 1주차가 겹치거나 빠지지 않음)
-const weekNo = k => { const d = pd(k); return Math.ceil(addD(d, 3 - (d.getDay() + 6) % 7).getDate() / 7); };
+// 반복되는 정기회의는 공휴일이면 자동으로 빠진다 (전사 일정과 하루짜리 일정은 그대로)
+const holOff = (f, k) => f.cat === "정기" && f.repeat !== "once" && !!HOL[k];
+const fixedOn = (f, k) => !holOff(f, k) && fixedRaw(f, k);
+const fixedRaw = (f, k) => !(f.skip || []).includes(k) && (f.repeat === "once" ? k >= f.from && k <= (f.to || f.from) : f.days.includes(pd(k).getDay()) && (!f.weeks.length || f.weeks.includes(weekNo(k))) && k >= f.from && (!f.to || k <= f.to));
+// 몇 주차인지. 그 달의 첫 번째 월요일이 있는 주가 1주차 (한 주는 월~일). 월·화·수 회의가 항상 같은 주에 모이고 매달 빠짐없이 한 번씩 나온다
+const weekNo = k => { const d = pd(k); return Math.ceil(addD(d, -((d.getDay() + 6) % 7)).getDate() / 7); };
 const WK = [1, 2, 3, 4, 5, 6, 0];   // 월요일부터
 // 예전 형식(요일 하나)으로 저장된 일정도 읽는다
 const CAT = { "전사": { c: "#12294f", l: "전사 일정" }, "정기": { c: "#7a4a2b", l: "정기회의" } };
 // 구분별 타일 색: 저장된 일정에 함께 들어 있고, 없으면 기본색
-const catC = c => (S.fixed.find(f => f.cat === c && /^#[0-9a-f]{6}$/i.test(f.color)) || { color: CAT[c].c }).color;
+const okC = c => /^#[0-9a-f]{6}$/i.test(c);
+const catC = c => { const L = [...new Set(S.fixed.filter(f => f.cat === c).map(f => f.color))]; return L.length === 1 && okC(L[0]) ? L[0] : CAT[c].c; };   // 구분 대표색: 모두 같은 색이면 그 색
+const itemC = f => okC(f.color) ? f.color : CAT[f.cat].c;   // 일정마다 고른 색
 const fixedNorm = f => { if (!f.memo) f = { ...f, memo: "" }; const once = f.repeat === "once", old = !once && f.repeat !== "week"; return { ...f, cat: CAT[f.cat] ? f.cat : once ? "전사" : "정기", repeat: once ? "once" : "week", weeks: f.weeks || [], days: old ? [Number(f.repeat)] : f.days || [] }; };
-const allTile = f => `<span class="tm" style="--t:${catC(f.cat)}">${f.cat}</span>`;
+const allTile = f => `<span class="tm" style="--t:${itemC(f)}">${f.cat}</span>`;
 function chip(x, w) {
   if (x.f) {
-    const f = x.f, tm = f.start ? f.start + (w && f.end ? "~" + f.end : "") : "", st = `style="--c:${catC(f.cat)}" data-id="F|${esc(f.id)}|${x.d}" title="${esc([CAT[f.cat].l, tm, f.title, f.place].filter(Boolean).join(" · "))}"`;
+    const f = x.f, tm = f.start ? f.start + (w && f.end ? "~" + f.end : "") : "", st = `style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${x.d}" title="${esc([CAT[f.cat].l, tm, f.title, f.place].filter(Boolean).join(" · "))}"`;
     return w ? `<button class="ev" ${st}>${allTile(f)}<span>${tm || "시간 미정"}</span><span class="s">${esc(f.title)}</span>${f.place ? `<span class="m">${esc(f.place)}</span>` : ""}</button>`
       : `<button class="ev" ${st}>${allTile(f)}<span>${tm}</span><span class="st">${esc(f.title)}</span></button>`;
   }
@@ -453,11 +469,13 @@ function renderYear() {
   const cards = cat !== "정기" ? "" : F.map(f => {
     const L = []; for (let m = 1; m <= 12; m++) { const x = yearRows(f, y, m); if (x) L.push(x); } if (!L.length) return "";
     let k = L[0].k; for (let d = pd(k), i = 0; i < 366; i++) { const n = iso(addD(d, i)); if (n[3] !== k[3]) break; if (n >= now && fixedOn(f, n)) { k = n; break; } }
-    return `<button class="rc" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><b>${esc(f.title)}</b><span class="rw">${f.repeat === "once" ? md(f.from) : DAYN(f)}${f.start ? " " + f.start + (f.end ? "~" + f.end : "") : ""}${f.place ? " · " + esc(f.place) : ""}</span><span class="rm">${f.memo ? esc(f.memo) : S.admin ? "설명이 없습니다. '정기회의 추가·수정'의 설명 칸에 적어 주세요." : "설명 없음"}</span></button>`;
+    return `<button class="rc" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><b>${esc(f.title)}</b><span class="rw">${f.repeat === "once" ? md(f.from) : DAYN(f)}${f.start ? " " + f.start + (f.end ? "~" + f.end : "") : ""}${f.place ? " · " + esc(f.place) : ""}</span><span class="rm">${f.memo ? esc(f.memo) : S.admin ? "설명이 없습니다. '정기회의 추가·수정'의 설명 칸에 적어 주세요." : "설명 없음"}</span></button>`;
   }).join("");
   $("cal").innerHTML = `<div style="--c:${catC(cat)}">${cards ? `<div class="rcs">${cards}</div>` : ""}<div class="year${cat === "정기" ? " rg" : ""}">` + Array.from({ length: 12 }, (_, i) => {
     const R = F.map(f => yearRows(f, y, i + 1)).filter(Boolean).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0); total += R.length;
-    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? (cat === "정기" ? R.reduce((a, x) => a + x.n, 0) + "회" : R.length + "건") : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo && cat !== "정기" ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || "<p>일정 없음</p>") + "</section>";
+    const off = []; if (cat === "정기") for (const f of F) for (let d = 1, n = new Date(y, i + 1, 0).getDate(); d <= n; d++) { const k = `${y}-${p2(i + 1)}-${p2(d)}`; if (holOff(f, k) && fixedRaw(f, k)) off.push([k, f]); }
+    const rest = off.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, f]) => `<div class="ho"><span>${+k.slice(8)}일(${DOW[pd(k).getDay()]})</span><span>${esc(f.title)}<small>${esc(HOL[k])} 휴무</small></span></div>`).join("");
+    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? (cat === "정기" ? R.reduce((a, x) => a + x.n, 0) + "회" : R.length + "건") : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo && cat !== "정기" ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || (rest ? "" : "<p>일정 없음</p>")) + rest + "</section>";
   }).join("") + "</div></div>";
   $("ttl").textContent = `${y}년 ${name}`;
   $("yhint").textContent = cat === "정기" ? (total ? "누르면 자세한 내용이 나옵니다." : `${y}년 정기회의가 아직 없습니다.` + (S.admin ? " '정기회의 추가·수정'에서 등록하세요." : ""))
@@ -560,7 +578,7 @@ function drawDay() {
   $("dlist").innerHTML = L.map(x => {
     if (x.k) return chip(x, true);
     const e = x.f || x.e, m = x.f ? [e.memo, e.place].filter(Boolean).join(" · ") : [e.manager, e.place].filter(Boolean).join(" · ");
-    return `<button class="ev" style="--c:${x.f ? catC(e.cat) : color(e.type)}" data-id="${x.f ? `F|${esc(e.id)}|${x.d}` : esc(e.id)}"><span class="hr">${e.start ? e.start + (e.end ? "~" + e.end : "") : "시간 미정"}</span><span class="hd">${x.f ? allTile(e) : teamTile(e.team) + `<b>${esc(e.type)}</b>`}</span><span class="s">${esc(x.f ? e.title : e.site)}${e.units ? ` ${e.units}대` : ""}</span>${m ? `<span class="m">${esc(m)}</span>` : ""}</button>`;
+    return `<button class="ev" style="--c:${x.f ? itemC(e) : color(e.type)}" data-id="${x.f ? `F|${esc(e.id)}|${x.d}` : esc(e.id)}"><span class="hr">${e.start ? e.start + (e.end ? "~" + e.end : "") : "시간 미정"}</span><span class="hd">${x.f ? allTile(e) : teamTile(e.team) + `<b>${esc(e.type)}</b>`}</span><span class="s">${esc(x.f ? e.title : e.site)}${e.units ? ` ${e.units}대` : ""}</span>${m ? `<span class="m">${esc(m)}</span>` : ""}</button>`;
   }).join("") || `<p class="empty">일정이 없습니다.</p>`;
 }
 $("dlist").onclick = ev => { const b = ev.target.closest("[data-id]"); if (b) openView(b.dataset.id); };
@@ -625,7 +643,7 @@ const DAYN = f => f.repeat === "once" ? CAT[f.cat].l : `${f.weeks.length ? f.wee
 function drawFixed() {
   const [, id, k] = viewId.split("|"), f = S.fixed.find(x => x.id === id); if (!f || !fixedOn(f, k)) return $("vdlg").close();
   const d = pd(k);
-  $("vbody").innerHTML = `<div class="vh" style="--c:${catC(f.cat)}">${allTile(f)}<span class="ty">${DAYN(f)}</span><h3 id="vsite">${esc(f.title)}</h3></div>
+  $("vbody").innerHTML = `<div class="vh" style="--c:${itemC(f)}">${allTile(f)}<span class="ty">${DAYN(f)}</span><h3 id="vsite">${esc(f.title)}</h3></div>
 <dl class="vl"><dt>일시</dt><dd class="big">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${f.start ? f.start + (f.end ? " ~ " + f.end : "") : "시간 미정"}</dd>${f.repeat === "once" && f.to && f.to !== f.from ? `<dt>기간</dt><dd>${md(f.from)} ~ ${md(f.to)}</dd>` : ""}${f.place ? `<dt>장소</dt><dd>${esc(f.place)}</dd>` : ""}${f.memo ? `<dt>${f.cat === "정기" ? "설명" : "내용"}</dt><dd>${esc(f.memo)}</dd>` : ""}</dl>`;
   $("vedit").hidden = !S.admin; $("vskip").hidden = !S.admin || f.repeat === "once";
 }
@@ -778,7 +796,7 @@ const pickBtn = (type, name, v, label, on) => `<label class="pk"><input type="${
 // 입력 칸 하나의 현재 값
 function readRow(w) {
   const v = n => w.querySelector(`[name=${n}]`).value.trim(), on = n => [...w.querySelectorAll(`[name=${n}]:checked`)].map(x => Number(x.value)), once = w.querySelector("input[type=radio]:checked").value === "once";
-  return { id: w.dataset.id, cat: w.dataset.cat, title: v("title"), memo: v("memo"), place: v("place"), repeat: once ? "once" : "week", weeks: once ? [] : on("wk"), days: once ? [] : on("dy"), from: v("from"), to: v("to"), start: v("start"), end: v("end"), skip: w.dataset.skip ? w.dataset.skip.split(",") : [] };
+  return { id: w.dataset.id, cat: w.dataset.cat, color: v("color"), title: v("title"), memo: v("memo"), place: v("place"), repeat: once ? "once" : "week", weeks: once ? [] : on("wk"), days: once ? [] : on("dy"), from: v("from"), to: v("to"), start: v("start"), end: v("end"), skip: w.dataset.skip ? w.dataset.skip.split(",") : [] };
 }
 // 반복/하루만에 따라 칸을 바꾸고, 실제로 나올 날짜를 보여준다
 function syncRow(w) {
@@ -791,7 +809,7 @@ function syncRow(w) {
     t = `${DAYN(f)} → ` + (L.length ? "다음 일정: " + L.join(", ") : "앞으로 나올 날짜가 없습니다.");
   }
   w.querySelector(".nx").textContent = t;
-  w.querySelector("summary").innerHTML = `<small>${esc(once ? (f.from ? `${f.from.slice(0, 4)}. ${+f.from.slice(5, 7)}/${+f.from.slice(8)}(${DOW[pd(f.from).getDay()]})` + (f.to && f.to !== f.from ? ` ~ ${+f.to.slice(5, 7)}/${+f.to.slice(8)}` : "") : "날짜 없음") : f.days.length ? DAYN(f) : "요일 없음")} ${f.start}</small>${esc(f.title || "새 일정")}`;
+  w.querySelector("summary").innerHTML = `<i style="background:${esc(f.color)}"></i><small>${esc(once ? (f.from ? `${f.from.slice(0, 4)}. ${+f.from.slice(5, 7)}/${+f.from.slice(8)}(${DOW[pd(f.from).getDay()]})` + (f.to && f.to !== f.from ? ` ~ ${+f.to.slice(5, 7)}/${+f.to.slice(8)}` : "") : "날짜 없음") : f.days.length ? DAYN(f) : "요일 없음")} ${f.start}</small><span class="sn">${esc(f.title || "새 일정")}</span>${f.cat === "정기" ? `<span class="mv"><button type="button" class="btn" data-m="up" aria-label="위로">▲</button><button type="button" class="btn" data-m="down" aria-label="아래로">▼</button></span>` : ""}`;
 }
 const fixedRow = (f, open) => `<details class="xw" data-id="${esc(f.id)}" data-cat="${f.cat}" data-skip="${esc((f.skip || []).join(","))}"${open ? " open" : ""}><summary></summary><div class="xr">
 <label class="w2">일정 이름<input name="title" maxlength="50" value="${esc(f.title)}" placeholder="예: 주간 영업회의"></label><label class="w2">장소<input name="place" maxlength="100" value="${esc(f.place)}"></label>
@@ -801,6 +819,7 @@ const fixedRow = (f, open) => `<details class="xw" data-id="${esc(f.id)}" data-c
 <div class="xc rp"><span>요일</span>${WK.map(d => pickBtn("checkbox", "dy", d, DOW[d], f.days.includes(d))).join("")}</div>
 <label><span class="fl"></span><input type="date" name="from" max="2099-12-31" value="${esc(f.from)}"></label><label class="tl"><span class="tt"></span><input type="date" name="to" max="2099-12-31" value="${esc(f.to)}"></label><label>시작 시간<select name="start">${timeSel(f.start, "시간 미정")}</select></label><label>종료 시간<select name="end">${timeSel(f.end, "선택 안 함")}</select></label>
 <p class="nx" role="status"></p>
+<label class="xco"><input type="color" name="color" value="${itemC(f)}"> 이 일정의 색 (눌러서 변경)</label>
 <div class="xb">${(f.skip || []).length ? `<span>뺀 날 ${f.skip.length}일</span><button type="button" class="btn" data-m="skip">모두 되살리기</button>` : ""}<button type="button" class="btn del" data-m="del">이 일정 삭제</button></div></div></details>`;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function openFixed(f) {
@@ -814,13 +833,13 @@ function tab(c) {
   S.xcat = c; const L = [...$("xrows").children];
   L.forEach(w => w.hidden = w.dataset.cat !== c);
   document.querySelectorAll(".xtab .btn").forEach(b => { b.textContent = `${CAT[b.dataset.c].l} ${L.filter(w => w.dataset.cat === b.dataset.c).length}건`; b.setAttribute("aria-pressed", b.dataset.c === c); });
-  $("xcol").value = S.xcol[c]; $("xcl").querySelector("span").textContent = `${CAT[c].l} 타일 색 (눌러서 변경)`; $("xcl").hidden = !L.some(w => w.dataset.cat === c);
-  $("xhelp").textContent = c === "정기" ? "상무님 주최 팀장회의처럼 반복되는 회의입니다. 주차와 요일을 눌러서 고르세요. 모든 팀의 달력에 나옵니다." : "대표님 일정이나 중요한 회의처럼 회사 전체 일정입니다. 여러 건은 한 번에 붙여 넣을 수 있습니다. 모든 팀의 달력에 나옵니다.";
+  $("xcol").value = S.xcol[c]; $("xcl").querySelector("span").textContent = `${CAT[c].l} 전체를 한 가지 색으로 바꾸기`; $("xcl").hidden = !L.some(w => w.dataset.cat === c);
+  $("xhelp").textContent = c === "정기" ? "상무님 주최 팀장회의처럼 반복되는 회의입니다. 주차와 요일을 눌러서 고르세요. 1주차는 그 달의 첫 번째 월요일이 있는 주입니다. ▲▼로 순서를 바꾸면 카드도 그 순서로 나옵니다. 공휴일에는 자동으로 빠집니다. 모든 팀의 달력에 나옵니다." : "대표님 일정이나 중요한 회의처럼 회사 전체 일정입니다. 여러 건은 한 번에 붙여 넣을 수 있습니다. 모든 팀의 달력에 나옵니다.";
   $("xrepl").textContent = `기존 ${CAT[c].l}을(를) 모두 지우고 새로 넣기`.replace("일정을(를)", "일정을").replace("회의을(를)", "회의를");
 }
 document.querySelector(".xtab").onclick = ev => { const b = ev.target.closest("[data-c]"); if (b) tab(b.dataset.c); };
 function addFixed(f, open = true) {
-  $("xrows").insertAdjacentHTML("beforeend", fixedRow({ id: newId(), cat: S.xcat, title: "", memo: "", place: "", repeat: S.xcat === "전사" ? "once" : "week", weeks: [], days: [], from: iso(new Date()), to: "", start: "", end: "", ...f }, open)); syncRow($("xrows").lastElementChild);
+  $("xrows").insertAdjacentHTML("beforeend", fixedRow({ id: newId(), cat: S.xcat, title: "", memo: "", place: "", repeat: S.xcat === "전사" ? "once" : "week", weeks: [], days: [], from: iso(new Date()), to: "", start: "", end: "", color: S.xcol[S.xcat], ...f }, open)); syncRow($("xrows").lastElementChild);
 }
 /* 붙여넣기 해석: 날짜 | 시간 | 일정 이름 | 장소 (탭 구분도 가능, 시작·종료가 다른 칸이어도 됨) */
 function readDate(t, base) {
@@ -861,7 +880,7 @@ $("xput").onclick = () => {
   $("xtxt").value = ""; $("xpaste").hidden = true; $("xrep").checked = false; tab(S.xcat);
   $("xerr").textContent = ""; toast(`${n}건을 목록에 넣었습니다.` + (L.length - n ? ` 겹치는 ${L.length - n}건은 뺐습니다.` : "") + " 저장을 눌러야 반영됩니다.");
 };
-$("xf").addEventListener("input", () => $("xerr").textContent = ""); $("xcol").oninput = () => S.xcol[S.xcat] = $("xcol").value; $("xset").onclick = () => openFixed(); $("xcancel").onclick = () => $("xdlg").close();
+$("xf").addEventListener("input", () => $("xerr").textContent = ""); $("xcol").oninput = () => { S.xcol[S.xcat] = $("xcol").value; for (const w of $("xrows").children) if (w.dataset.cat === S.xcat) { w.querySelector("[name=color]").value = $("xcol").value; syncRow(w); } }; $("xset").onclick = () => openFixed(); $("xcancel").onclick = () => $("xdlg").close();
 $("xadd").onclick = () => { addFixed(); tab(S.xcat); const w = $("xrows").lastElementChild; w.scrollIntoView({ block: "nearest" }); w.querySelector("input").focus(); };
 $("xrows").onchange = ev => {
   const t = ev.target, w = t.closest(".xw"), all = w.querySelector("[name=all]"), wk = [...w.querySelectorAll("[name=wk]")];
@@ -870,14 +889,20 @@ $("xrows").onchange = ev => {
   syncRow(w);
 };
 $("xrows").onclick = ev => {
-  const b = ev.target.closest("[data-m]"); if (!b) return; const w = b.closest(".xw");
-  if (b.dataset.m === "del") { w.remove(); tab(S.xcat); } else { w.dataset.skip = ""; syncRow(w); b.previousElementSibling.textContent = "저장하면 모두 되살아납니다"; b.remove(); }
+  const b = ev.target.closest("[data-m]"); if (!b) return; const w = b.closest(".xw"), m = b.dataset.m;
+  if (m === "up" || m === "down") {   // 같은 구분 안에서 순서 바꾸기 (정기회의 카드가 이 순서로 나온다)
+    ev.preventDefault(); const step = m === "up" ? "previousElementSibling" : "nextElementSibling"; let o = w[step]; while (o && o.dataset.cat !== w.dataset.cat) o = o[step];
+    if (o) { m === "up" ? o.before(w) : o.after(w); w.querySelector(`[data-m=${m}]`).focus(); w.scrollIntoView({ block: "nearest" }); }
+    return;
+  }
+  if (m === "del") { w.remove(); tab(S.xcat); } else { w.dataset.skip = ""; syncRow(w); b.previousElementSibling.textContent = "저장하면 모두 되살아납니다"; b.remove(); }
 };
 $("xf").onsubmit = async ev => {
   ev.preventDefault(); $("xerr").textContent = ""; const L = [];
   for (const w of $("xrows").children) {
     const f = readRow(w), bad = (n, m) => { tab(f.cat); w.open = true; $("xerr").textContent = m; w.querySelector(`[name=${n}]`).focus(); };
     if (!f.title) return bad("title", "일정 이름을 적거나, 필요 없는 칸은 삭제해 주세요.");
+    if (!readable(f.color)) return bad("color", `'${f.title}'의 색이 너무 연해 글자가 잘 안 보입니다. 더 진한 색을 골라 주세요.`);
     if (f.repeat === "week" && !f.days.length) return bad("dy", `'${f.title}'의 요일을 골라 주세요.`);
     if (!f.from) return bad("from", `'${f.title}'의 날짜를 입력하세요.`);
     if (f.to && f.to < f.from) return bad("to", `'${f.title}'의 종료일이 시작일보다 빠릅니다.`);
@@ -886,8 +911,6 @@ $("xf").onsubmit = async ev => {
     L.push(f);
   }
   if (L.length > 500) return $("xerr").textContent = "전사·정기 일정은 합쳐서 500개까지 만들 수 있습니다.";
-  for (const c of Object.keys(CAT)) if (L.some(f => f.cat === c) && !readable(S.xcol[c])) { tab(c); $("xcol").focus(); return $("xerr").textContent = `${CAT[c].l} 색이 너무 연해 글자가 잘 안 보입니다. 더 진한 색을 골라 주세요.`; }
-  L.forEach(f => f.color = S.xcol[f.cat]);
   $("xsave").disabled = true;
   try { await db.setFixed(L); $("xdlg").close(); toast("저장했습니다."); }
   catch (e) { $("xerr").textContent = e.code === "permission-denied" ? "저장 권한이 없습니다. 관리자 비밀번호로 로그인했는지, 새 firestore.rules를 게시했는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"; }

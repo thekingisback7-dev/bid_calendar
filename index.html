@@ -173,12 +173,15 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
 @media(max-width:1000px){#zb{display:flex;margin-left:auto}#zb .btn{min-width:42px;padding:4px 8px;border-radius:0}#zb .btn+.btn{border-left:0}#zb .btn:first-child{border-radius:8px 0 0 8px}#zb .btn:last-child{border-radius:0 8px 8px 0}#zr{min-width:56px;font-size:13.5px}}
 #scope{display:flex;gap:5px;flex-wrap:wrap}#scope button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:4px 12px;white-space:nowrap}#scope button:hover{background:#eef2f8}
 #scope button[aria-pressed=true]{background:var(--t,var(--navy));border-color:var(--t,var(--navy));color:#fff;font-weight:700}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-bottom:12px}
+.rc{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:11px 14px;line-height:1.5}.rc:hover{background:#f7f9fd}
+.rc b{font-size:16px;font-weight:700}.rc span{display:block}.rc .rw{color:var(--c);font-weight:700;font-size:14px}.rc .rm{color:#414b61;font-size:14px;margin-top:3px}
 .yb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.yb span{flex:1;color:var(--muted);font-size:14px;min-width:200px}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
 .mon{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mon.now{border:2px solid var(--brand)}
 .mon h4{margin:0;padding:8px 13px;font-size:16px;background:#f1f4f9;display:flex;justify-content:space-between;align-items:baseline}.mon h4 small{font-weight:400;color:var(--muted);font-size:13px}.mon.now h4{background:var(--today)}
 .yr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:7px 13px;font-size:14px;line-height:1.45}.yr:hover{background:#eef3fb}
-.yr .yd{font-weight:700;color:var(--c)}.yr .yd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.yr b{font-weight:700}.yr em{font-style:normal;color:#414b61}.yr .yp{display:block;color:var(--muted);font-size:12.5px}
+.yr .yd{font-weight:700;color:var(--c);overflow-wrap:normal}.rg .yr{grid-template-columns:132px minmax(0,1fr)}.yr .yd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.yr b{font-weight:700}.yr em{font-style:normal;color:#414b61}.yr .yp{display:block;color:var(--muted);font-size:12.5px}
 .yr.past{opacity:.6}.mon p{margin:0;padding:9px 13px;color:#8a93a6;font-size:13.5px;border-top:1px solid var(--line)}
 #ubody{padding:14px 20px 6px;display:grid;gap:10px}#ubody p{margin:0}#ubody .ul{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.65}#ubody .bad{color:var(--red)}#ubody label{display:flex;gap:8px;align-items:center;min-height:30px}
 #xcl{display:flex;align-items:center;gap:9px;margin:8px 20px 0;cursor:pointer;width:fit-content}#xcol{width:46px;height:36px;padding:3px;border:1px solid #c5cddb;border-radius:8px;background:#fff;cursor:pointer}
@@ -203,7 +206,7 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
   header,main,#notice{padding-left:12px;padding-right:12px}
   .logo{height:28px}header h1{font-size:20px;width:100%;order:1;padding:4px 0 2px;margin:0}header h1::before{display:none}#kaptStat{order:2;margin-right:auto}header .btn{order:3}
   .bar h2{order:-1;width:100%;margin:0}
-  .sp{display:none}#q{flex:1;min-width:120px}#scope{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.year{grid-template-columns:1fr}
+  .sp{display:none}#q{flex:1;min-width:120px}#scope{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.year,.rcs{grid-template-columns:1fr}.seg .btn{padding:6px 11px}
   .day:not(.w) .hol{font-size:10.5px;padding:0 3px;word-break:break-all}.day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
   .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}.day.dense:not(.w) .ev,.day.dense:not(.w) .ev:not(.k){font-size:11px;white-space:normal;padding:1px 2px}.day.dense:not(.w) .ev .st{display:none}.day.dense:not(.w) .tm{margin:0;padding:0 3px}.day:not(.w) .ev .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-all}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
@@ -233,14 +236,14 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
       <button class="btn" id="prev" aria-label="이전">◀</button><button class="btn" id="tod">오늘</button><button class="btn" id="next" aria-label="다음">▶</button>
       <div id="zb" role="group" aria-label="달력 크기"><button class="btn" id="zo" aria-label="축소">−</button><button class="btn" id="zr" aria-label="원래 크기로">100%</button><button class="btn" id="zi" aria-label="확대">+</button></div>
       <h2 id="ttl" aria-live="polite"></h2>
-      <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button><button class="btn" id="vy">전사 일정</button></div>
+      <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button><button class="btn" id="vy">전사 일정</button><button class="btn" id="vr">정기회의</button></div>
       <span class="sp"></span>
       <div id="scope" role="group" aria-label="누구 일정을 볼지"></div>
       <input id="q" type="search" placeholder="현장·제목·담당자 검색" aria-label="현장·제목·담당자 검색">
       <button class="btn pri" id="add">+ 일정 등록</button>
     </div>
     <div class="leg" id="leg"></div>
-    <div class="yb" id="yb" hidden><span id="yhint"></span><button class="btn" id="ytpl" hidden>양식 받기</button><button class="btn pri" id="yup" hidden>캘린더 파일 올리기</button><input type="file" id="yfile" accept=".xlsx,.csv" hidden></div>
+    <div class="yb" id="yb" hidden><span id="yhint"></span><button class="btn" id="ytpl" hidden>양식 받기</button><button class="btn" id="yreg" hidden>정기회의 추가·수정</button><button class="btn pri" id="yup" hidden>캘린더 파일 올리기</button><input type="file" id="yfile" accept=".xlsx,.csv" hidden></div>
     <div id="cal"></div>
   </main>
 </div>
@@ -435,26 +438,35 @@ function chip(x, w) {
   if (!w) return `<button class="ev" ${st}>${teamTile(e.team)}<span>${tm} <b>${esc(e.type)}</b></span><span class="st">${esc(e.site)}</span></button>`;
   return `<button class="ev" ${st}>${teamTile(e.team)}<span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
 }
-/* ---------- 전사 일정 탭: 1월~12월 한눈에 ---------- */
+/* ---------- 전사 일정·정기회의 탭: 1월~12월 한눈에 ---------- */
+const yearly = () => S.view === "year" || S.view === "reg";   // year: 전사 일정, reg: 정기회의
 function yearRows(f, y, m) {   // 한 일정이 그 달에 나오는 날짜 묶음
   const L = [], n = new Date(y, m, 0).getDate(); for (let d = 1; d <= n; d++) { const k = `${y}-${p2(m)}-${p2(d)}`; if (fixedOn(f, k)) L.push(k); }
   if (!L.length) return null; const w = k => DOW[pd(k).getDay()], a = L[0], z = L[L.length - 1];
-  const label = f.repeat === "once" ? (a === z ? `${+a.slice(8)}일(${w(a)})` : `${+a.slice(8)}~${+z.slice(8)}일`) : L.length === 1 ? `${+a.slice(8)}일(${w(a)})` : L.map(k => +k.slice(8)).join("·") + "일";
-  return { f, k: a, z, label, s: a + (f.start || "00") };
+  const label = f.repeat === "once" ? (a === z ? `${+a.slice(8)}일(${w(a)})` : `${+a.slice(8)}~${+z.slice(8)}일`) : L.length === 1 ? `${+a.slice(8)}일(${w(a)})` : L.map(k => +k.slice(8)).join("·\u200b") + "일";
+  return { f, k: a, z, n: f.repeat === "once" ? 1 : L.length, label, s: a + (f.start || "00") };
 }
 function renderYear() {
-  const y = S.cur.getFullYear(), now = iso(new Date()), q = norm($("q").value); let total = 0;
-  const F = S.fixed.filter(f => f.cat === "전사" && (!q || norm(f.title + f.memo).includes(q)));
-  $("cal").innerHTML = `<div class="year" style="--c:${catC("전사")}">` + Array.from({ length: 12 }, (_, i) => {
+  const y = S.cur.getFullYear(), now = iso(new Date()), q = norm($("q").value), cat = S.view === "reg" ? "정기" : "전사", name = CAT[cat].l; let total = 0;
+  const F = S.fixed.filter(f => f.cat === cat && (!q || norm(f.title + f.memo).includes(q)));
+  // 정기회의는 회의별 설명을 맨 위에 먼저 보여준다
+  const cards = cat !== "정기" ? "" : F.map(f => {
+    const L = []; for (let m = 1; m <= 12; m++) { const x = yearRows(f, y, m); if (x) L.push(x); } if (!L.length) return "";
+    let k = L[0].k; for (let d = pd(k), i = 0; i < 366; i++) { const n = iso(addD(d, i)); if (n[3] !== k[3]) break; if (n >= now && fixedOn(f, n)) { k = n; break; } }
+    return `<button class="rc" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><b>${esc(f.title)}</b><span class="rw">${f.repeat === "once" ? md(f.from) : DAYN(f)}${f.start ? " " + f.start + (f.end ? "~" + f.end : "") : ""}${f.place ? " · " + esc(f.place) : ""}</span><span class="rm">${f.memo ? esc(f.memo) : S.admin ? "설명이 없습니다. '정기회의 추가·수정'의 설명 칸에 적어 주세요." : "설명 없음"}</span></button>`;
+  }).join("");
+  $("cal").innerHTML = `<div style="--c:${catC(cat)}">${cards ? `<div class="rcs">${cards}</div>` : ""}<div class="year${cat === "정기" ? " rg" : ""}">` + Array.from({ length: 12 }, (_, i) => {
     const R = F.map(f => yearRows(f, y, i + 1)).filter(Boolean).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0); total += R.length;
-    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? R.length + "건" : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || "<p>일정 없음</p>") + "</section>";
-  }).join("") + "</div>";
-  $("ttl").textContent = `${y}년 전사 일정`; $("yhint").textContent = total ? `${y}년 전사 일정 ${total}건입니다. 누르면 자세한 내용이 나옵니다.` : `${y}년 전사 일정이 아직 없습니다.` + (S.admin ? " 엑셀(.xlsx)이나 CSV 파일을 올리면 바로 적용됩니다." : "");
+    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? (cat === "정기" ? R.reduce((a, x) => a + x.n, 0) + "회" : R.length + "건") : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo && cat !== "정기" ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || "<p>일정 없음</p>") + "</section>";
+  }).join("") + "</div></div>";
+  $("ttl").textContent = `${y}년 ${name}`;
+  $("yhint").textContent = cat === "정기" ? (total ? "누르면 자세한 내용이 나옵니다." : `${y}년 정기회의가 아직 없습니다.` + (S.admin ? " '정기회의 추가·수정'에서 등록하세요." : ""))
+    : total ? `${y}년 전사 일정 ${total}건입니다. 누르면 자세한 내용이 나옵니다.` : `${y}년 전사 일정이 아직 없습니다.` + (S.admin ? " 엑셀(.xlsx)이나 CSV 파일을 올리면 바로 적용됩니다." : "");
   S.by = {}; if ($("ddlg").open) $("ddlg").close();
 }
 function render() {
   applyZoom();
-  const Y = S.view === "year"; $("vy").setAttribute("aria-pressed", Y); $("leg").hidden = $("scope").hidden = Y; $("yb").hidden = !Y; $("yup").hidden = $("ytpl").hidden = !S.admin;
+  const Y = yearly(), G = S.view === "reg"; $("vy").setAttribute("aria-pressed", Y && !G); $("vr").setAttribute("aria-pressed", G); $("leg").hidden = $("scope").hidden = Y; $("yb").hidden = !Y; $("yup").hidden = $("ytpl").hidden = !S.admin || G; $("yreg").hidden = !S.admin || !G;
   if (Y) { $("vm").setAttribute("aria-pressed", false); $("vw").setAttribute("aria-pressed", false); renderYear(); return markDay(); }
   const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());
   const first = W ? addD(c, -c.getDay()) : addD(new Date(c.getFullYear(), c.getMonth(), 1), -new Date(c.getFullYear(), c.getMonth(), 1).getDay());
@@ -486,7 +498,7 @@ function lists() {
   $("scope").innerHTML = [["", "전체"], ...teams.filter(isLead).map(t => [t, t]), ...(many ? [["*팀", "팀 전체"]] : []), ...teams.filter(t => !isLead(t)).map(t => [t, t])].map(([v, l]) => `<button data-s="${esc(v)}" aria-pressed="${S.scope === v}"${v && v !== "*팀" ? ` style="--t:${col(v)}"` : ""}>${esc(l)}</button>`).join("");
 }
 function move(n) {
-  const c = S.cur; S.cur = S.view === "year" ? new Date(c.getFullYear() + n, c.getMonth(), 1) : S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
+  const c = S.cur; S.cur = yearly() ? new Date(c.getFullYear() + n, c.getMonth(), 1) : S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
 }
 /* ---------- 달력 확대·축소 (좁은 화면: 버튼과 두 손가락) ---------- */
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
@@ -532,7 +544,7 @@ $("cal").addEventListener("touchend", ev => {
 $("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
 $("tod").onclick = () => { S.cur = new Date(); render(); };
 const setView = v => { S.view = v; const t = new Date(); if (v === "week" && S.cur.getDate() === 1 && S.cur.getMonth() === t.getMonth() && S.cur.getFullYear() === t.getFullYear()) S.cur = t; render(); };
-$("vm").onclick = () => setView("month"); $("vw").onclick = () => setView("week"); $("vy").onclick = () => setView("year");
+$("vm").onclick = () => setView("month"); $("vw").onclick = () => setView("week"); $("vy").onclick = () => setView("year"); $("vr").onclick = () => setView("reg"); $("yreg").onclick = () => { S.xcat = "정기"; openFixed(); };
 $("q").oninput = render; $("scope").onclick = ev => { const b = ev.target.closest("[data-s]"); if (b) { S.scope = b.dataset.s; lists(); render(); } }; $("add").onclick = () => openForm();
 $("leg").onclick = ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -614,7 +626,7 @@ function drawFixed() {
   const [, id, k] = viewId.split("|"), f = S.fixed.find(x => x.id === id); if (!f || !fixedOn(f, k)) return $("vdlg").close();
   const d = pd(k);
   $("vbody").innerHTML = `<div class="vh" style="--c:${catC(f.cat)}">${allTile(f)}<span class="ty">${DAYN(f)}</span><h3 id="vsite">${esc(f.title)}</h3></div>
-<dl class="vl"><dt>일시</dt><dd class="big">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${f.start ? f.start + (f.end ? " ~ " + f.end : "") : "시간 미정"}</dd>${f.repeat === "once" && f.to && f.to !== f.from ? `<dt>기간</dt><dd>${md(f.from)} ~ ${md(f.to)}</dd>` : ""}${f.place ? `<dt>장소</dt><dd>${esc(f.place)}</dd>` : ""}${f.memo ? `<dt>내용</dt><dd>${esc(f.memo)}</dd>` : ""}</dl>`;
+<dl class="vl"><dt>일시</dt><dd class="big">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${f.start ? f.start + (f.end ? " ~ " + f.end : "") : "시간 미정"}</dd>${f.repeat === "once" && f.to && f.to !== f.from ? `<dt>기간</dt><dd>${md(f.from)} ~ ${md(f.to)}</dd>` : ""}${f.place ? `<dt>장소</dt><dd>${esc(f.place)}</dd>` : ""}${f.memo ? `<dt>${f.cat === "정기" ? "설명" : "내용"}</dt><dd>${esc(f.memo)}</dd>` : ""}</dl>`;
   $("vedit").hidden = !S.admin; $("vskip").hidden = !S.admin || f.repeat === "once";
 }
 function drawView() {
@@ -783,7 +795,7 @@ function syncRow(w) {
 }
 const fixedRow = (f, open) => `<details class="xw" data-id="${esc(f.id)}" data-cat="${f.cat}" data-skip="${esc((f.skip || []).join(","))}"${open ? " open" : ""}><summary></summary><div class="xr">
 <label class="w2">일정 이름<input name="title" maxlength="50" value="${esc(f.title)}" placeholder="예: 주간 영업회의"></label><label class="w2">장소<input name="place" maxlength="100" value="${esc(f.place)}"></label>
-<label class="w4">내용<input name="memo" maxlength="300" value="${esc(f.memo)}" placeholder="예: 1분기 실적 보고"></label>
+<label class="w4">${f.cat === "정기" ? "설명" : "내용"}<input name="memo" maxlength="300" value="${esc(f.memo)}" placeholder="${f.cat === "정기" ? "예: 팀별 수주 현황과 주간 일정 점검" : "예: 1분기 실적 보고"}"></label>
 <div class="xc"><span>반복</span>${pickBtn("radio", "r" + f.id, "week", "반복", f.repeat === "week")}${pickBtn("radio", "r" + f.id, "once", "하루만", f.repeat === "once")}</div>
 <div class="xc rp"><span>주차</span>${pickBtn("checkbox", "all", "", "매주", !f.weeks.length)}${[1, 2, 3, 4, 5].map(n => pickBtn("checkbox", "wk", n, n + "주", f.weeks.includes(n))).join("")}</div>
 <div class="xc rp"><span>요일</span>${WK.map(d => pickBtn("checkbox", "dy", d, DOW[d], f.days.includes(d))).join("")}</div>
@@ -1038,7 +1050,7 @@ function demoDb() {
   const push = () => setEvents(L.filter(e => !e.deleted)); push();
   setTeams([{ name: "예시 1팀", lead: "가예시 팀장", members: ["김예시", "박예시"] }, { name: "예시 2팀", lead: "나예시 팀장", members: ["이예시"] }, { name: "예시 3팀", lead: "다예시 팀장", members: ["최예시"] }, { name: "예시 담당", lead: "라예시 상무", members: ["라예시 상무"] }]);
   S.admin = true; $("kset").hidden = $("xset").hidden = false;
-  setFixed([{ id: "f1", title: "예시 팀장회의", place: "본사 회의실", repeat: "week", weeks: [], days: [1], from: iso(addD(t, -28)), to: "", start: "09:00", end: "10:00", skip: [] }, { id: "f2", title: "예시 전사 경영회의", place: "본사 대회의실", memo: "예시 연간 실적 보고", repeat: "once", from: iso(addD(t, 1)), to: "", start: "08:00", end: "09:00", skip: [] }]);
+  setFixed([{ id: "f1", title: "예시 팀장회의", memo: "팀별 수주 현황과 한 주 일정 점검", place: "본사 회의실", repeat: "week", weeks: [], days: [1], from: iso(addD(t, -28)), to: "", start: "09:00", end: "10:00", skip: [] }, { id: "f2", title: "예시 전사 경영회의", place: "본사 대회의실", memo: "예시 연간 실적 보고", repeat: "once", from: iso(addD(t, 1)), to: "", start: "08:00", end: "09:00", skip: [] }]);
   return { async setFixed(L) { setFixed(L); }, async setTypes(T, o) { setTypes(T, o); }, async setTeams(T) { setTeams(T); }, async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
 }
 async function start() {

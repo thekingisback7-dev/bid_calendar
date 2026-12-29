@@ -186,16 +186,17 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
 @media(max-width:1000px){#zb{display:flex;margin-left:auto}#zb .btn{min-width:42px;padding:4px 8px;border-radius:0}#zb .btn+.btn{border-left:0}#zb .btn:first-child{border-radius:8px 0 0 8px}#zb .btn:last-child{border-radius:0 8px 8px 0}#zr{min-width:56px;font-size:13.5px}}
 #scope{display:flex;gap:5px;flex-wrap:wrap}#scope button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:4px 12px;white-space:nowrap}#scope button:hover{background:#eef2f8}
 #scope button[aria-pressed=true]{background:var(--t,var(--navy));border-color:var(--t,var(--navy));color:#fff;font-weight:700}
-.ho{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 10px;padding:6px 13px;border-top:1px solid var(--line);font-size:13.5px;color:#7b8498;background:#fafbfc}.ho small{white-space:nowrap;display:inline-block;color:var(--red);font-size:12.5px;margin-left:7px}
-.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-bottom:12px}
-.rc{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:6px 11px 7px;line-height:1.4}.rc:hover{background:#f7f9fd}
-.rc b{font-size:14px;font-weight:700}.rc span{display:block}.rc .rw{color:var(--c);font-weight:700;font-size:12.5px}.rc .rm{color:#414b61;font-size:12.5px;margin-top:1px}
+/* 정기회의 표: 회의명·시간·장소는 맨 위에 한 번만, 아래는 달마다 날짜만 */
+.rt{background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto}.rr{display:grid;background:#fff;grid-template-columns:76px repeat(var(--n),minmax(150px,1fr));min-width:calc(76px + var(--n)*150px);border-top:1px solid #edf0f5}.rr:first-child{border-top:0}
+.rr.q{border-top-color:#c3cbd9}.rr h4{position:sticky;left:0;z-index:1;background:inherit;border-right:1px solid #edf0f5;margin:0;padding:0 0 0 16px;font-size:15.5px;font-weight:700;display:flex;align-items:center}.rr.now{background:var(--today)}.rr.old h4{color:#7b8498;font-weight:400}
+.rc{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:none;border:0;border-top:5px solid var(--c);padding:10px 14px 12px;line-height:1.45;min-width:0}.rc:hover{background:#f3f6fb}.rc span{display:block}.rc b{font-size:15.5px;font-weight:700}.rc .rw{font-size:13.5px;margin-top:3px}.rc .rm{color:var(--muted);font-size:13px;margin-top:3px}
+.rd{padding:5px 6px;min-height:44px;display:flex;align-items:center;min-width:0}.rd .ds{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}.rd .nm{display:none}.rd button{border:0;background:none;border-radius:7px;padding:4px 8px;min-width:48px;min-height:32px;text-align:left;font-size:16px;line-height:1.3}.rd button:hover{background:#e6ecf6}.rd button.past{color:#7b8498}.rd button.next{background:var(--c);color:#fff;font-weight:700}.rd .ho{color:#7b8498;font-size:13px;padding:0 8px;white-space:nowrap}
 .yb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.yb span{flex:1;color:var(--muted);font-size:14px;min-width:200px}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
 .mon{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mon.now{border:2px solid var(--brand)}
 .mon h4{margin:0;padding:8px 13px;font-size:16px;background:#f1f4f9;display:flex;justify-content:space-between;align-items:baseline}.mon h4 small{font-weight:400;color:var(--muted);font-size:13px}.mon.now h4{background:var(--today)}
 .yr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:7px 13px;font-size:14px;line-height:1.45}.yr:hover{background:#eef3fb}
-.yr .yd{font-weight:700;color:var(--c);overflow-wrap:normal}.rg .yr{grid-template-columns:132px minmax(0,1fr)}.yr .yd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.yr b{font-weight:700}.yr em{font-style:normal;color:#414b61}.yr .yp{display:block;color:var(--muted);font-size:12.5px}
+.yr .yd{font-weight:700;color:var(--c);overflow-wrap:normal}.yr .yd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.yr b{font-weight:700}.yr em{font-style:normal;color:#414b61}.yr .yp{display:block;color:var(--muted);font-size:12.5px}
 .yr.past{opacity:.6}.mon p{margin:0;padding:9px 13px;color:#8a93a6;font-size:13.5px;border-top:1px solid var(--line)}
 #ubody{padding:14px 20px 6px;display:grid;gap:10px}#ubody p{margin:0}#ubody .ul{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.65}#ubody .bad{color:var(--red)}#ubody label{display:flex;gap:8px;align-items:center;min-height:30px}
 #xcl{display:flex;align-items:center;gap:9px;margin:8px 20px 0;cursor:pointer;width:fit-content}#xcol{width:46px;height:36px;padding:3px;border:1px solid #c5cddb;border-radius:8px;background:#fff;cursor:pointer}
@@ -220,7 +221,10 @@ main{overflow-x:clip}#cal{touch-action:pan-y}#cal.nat{touch-action:auto}
   header,main,#notice{padding-left:12px;padding-right:12px}
   .logo{height:28px}header h1{font-size:20px;width:100%;order:1;padding:4px 0 2px;margin:0}header h1::before{display:none}#kaptStat{order:2;margin-right:auto}header .btn{order:3}
   .bar h2{order:-1;width:100%;margin:0}
-  .sp{display:none}#q{flex:1;min-width:120px}#scope{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.year,.rcs{grid-template-columns:1fr}.seg .btn{padding:6px 11px}
+  .sp{display:none}#q{flex:1;min-width:120px}#scope{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.year{grid-template-columns:1fr}
+  .rt{background:none;border:0;overflow:visible}.rr,.rr.q,.rr.now{display:block;min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}.rr.now{border:2px solid var(--brand)}.rr h4{position:static;border:0;padding:8px 13px;background:#f1f4f9;font-size:16px}.rr.now h4{background:var(--today)}.rr.hd h4,.rd.no{display:none}
+  .rc{width:100%;border-top:1px solid var(--line);border-left:5px solid var(--c);padding:8px 12px}.rd{border-top:1px solid #edf0f5;padding:4px 7px 4px 13px}.rd .nm{display:block;flex:1;font-size:14px}.rd .ds{justify-content:flex-end;flex:none;gap:0}.rd button{text-align:center;min-width:44px;min-height:36px;padding:4px 5px}.rd .ho{padding:0 4px;font-size:12.5px}
+  .seg .btn{padding:6px 11px}
   .day:not(.w) .hol{font-size:10.5px;padding:0 3px;word-break:break-all}.day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
   .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}.day.dense:not(.w) .ev,.day.dense:not(.w) .ev:not(.k){font-size:11px;white-space:normal;padding:1px 2px}.day.dense:not(.w) .ev .st{display:none}.day.dense:not(.w) .tm{margin:0;padding:0 3px}.day:not(.w) .ev .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-all}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
@@ -465,23 +469,26 @@ function yearRows(f, y, m) {   // 한 일정이 그 달에 나오는 날짜 묶�
   const label = f.repeat === "once" ? (a === z ? `${+a.slice(8)}일(${w(a)})` : `${+a.slice(8)}~${+z.slice(8)}일`) : L.length === 1 ? `${+a.slice(8)}일(${w(a)})` : L.map(k => +k.slice(8)).join("·\u200b") + "일";
   return { f, k: a, z, n: f.repeat === "once" ? 1 : L.length, label, s: a + (f.start || "00") };
 }
+function renderReg(y, now, q) {   // 정기회의: 회의가 열, 달이 행인 표. 날짜를 누르면 그날 회의가 열린다
+  const F = S.fixed.filter(f => f.cat === "정기" && (!q || norm((f.title + f.memo).replace(/[()]/g, "")).includes(q))).map(f => {
+    const M = Array.from({ length: 12 }, (_, i) => { const L = []; for (let d = 1, n = new Date(y, i + 1, 0).getDate(); d <= n; d++) { const k = `${y}-${p2(i + 1)}-${p2(d)}`; if (fixedRaw(f, k)) L.push([k, holOff(f, k)]); } return L; });
+    const on = M.flat().filter(x => !x[1]).map(x => x[0]); return { f, M, on, nx: on.find(k => k >= now) };
+  }).filter(x => x.on.length);
+  if (!F.length) { $("cal").innerHTML = ""; return 0; }
+  $("cal").innerHTML = `<div class="rt" style="--n:${F.length}"><div class="rr hd"><h4></h4>` + F.map(({ f, on, nx }) => { const k = nx || on[0]; return `<button class="rc" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><b>${esc(f.title)}</b><span class="rw">${f.repeat === "once" ? md(f.from) : DAYN(f)}${f.start ? " " + f.start + (f.end ? "~" + f.end : "") : ""}</span>${f.place ? `<span class="rw">${esc(f.place)}</span>` : ""}<span class="rm">${f.memo ? esc(f.memo) : S.admin ? "설명이 없습니다. '정기회의 추가·수정'의 설명 칸에 적어 주세요." : ""}</span></button>`; }).join("") + "</div>"
+    + Array.from({ length: 12 }, (_, i) => { const m = `${y}-${p2(i + 1)}`; return `<div class="rr${i % 3 ? "" : " q"}${now.startsWith(m) ? " now" : m < now ? " old" : ""}"><h4>${i + 1}월</h4>` + F.map(({ f, M, nx }) => `<div class="rd${M[i].length ? "" : " no"}" style="--c:${itemC(f)}"><span class="nm">${esc(f.title)}</span><span class="ds">` + M[i].map(([k, off]) => { const d = +k.slice(8), w = DOW[pd(k).getDay()]; return off ? `<span class="ho" title="${esc(HOL[k])}">${d}일 휴무</span>` : `<button class="${k < now ? "past" : k === nx ? "next" : ""}" data-id="F|${esc(f.id)}|${k}" data-d="${k}" title="${i + 1}월 ${d}일(${w}) ${esc(f.title)}">${d}일</button>`; }).join("") + "</span></div>").join("") + "</div>"; }).join("") + "</div>";
+  return F.length;
+}
 function renderYear() {
   const y = S.cur.getFullYear(), now = iso(new Date()), q = norm($("q").value), cat = S.view === "reg" ? "정기" : "전사", name = CAT[cat].l; let total = 0;
+  if (cat === "정기") total = renderReg(y, now, q);
   const F = S.fixed.filter(f => f.cat === cat && (!q || norm(f.title + f.memo).includes(q)));
-  // 정기회의는 회의별 설명을 맨 위에 먼저 보여준다
-  const cards = cat !== "정기" ? "" : F.map(f => {
-    const L = []; for (let m = 1; m <= 12; m++) { const x = yearRows(f, y, m); if (x) L.push(x); } if (!L.length) return "";
-    let k = L[0].k; for (let d = pd(k), i = 0; i < 366; i++) { const n = iso(addD(d, i)); if (n[3] !== k[3]) break; if (n >= now && fixedOn(f, n)) { k = n; break; } }
-    return `<button class="rc" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><b>${esc(f.title)}</b><span class="rw">${f.repeat === "once" ? md(f.from) : DAYN(f)}${f.start ? " " + f.start + (f.end ? "~" + f.end : "") : ""}${f.place ? " · " + esc(f.place) : ""}</span><span class="rm">${f.memo ? esc(f.memo) : S.admin ? "설명이 없습니다. '정기회의 추가·수정'의 설명 칸에 적어 주세요." : "설명 없음"}</span></button>`;
-  }).join("");
-  $("cal").innerHTML = `<div style="--c:${catC(cat)}">${cards ? `<div class="rcs">${cards}</div>` : ""}<div class="year${cat === "정기" ? " rg" : ""}">` + Array.from({ length: 12 }, (_, i) => {
+  if (cat === "전사") $("cal").innerHTML = `<div class="year">` + Array.from({ length: 12 }, (_, i) => {
     const R = F.map(f => yearRows(f, y, i + 1)).filter(Boolean).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0); total += R.length;
-    const off = []; if (cat === "정기") for (const f of F) for (let d = 1, n = new Date(y, i + 1, 0).getDate(); d <= n; d++) { const k = `${y}-${p2(i + 1)}-${p2(d)}`; if (holOff(f, k) && fixedRaw(f, k)) off.push([k, f]); }
-    const rest = off.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, f]) => `<div class="ho"><span>${+k.slice(8)}일(${DOW[pd(k).getDay()]})</span><span>${esc(f.title)}<small>${esc(HOL[k])} 휴무</small></span></div>`).join("");
-    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? (cat === "정기" ? R.reduce((a, x) => a + x.n, 0) + "회" : R.length + "건") : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo && cat !== "정기" ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || (rest ? "" : "<p>일정 없음</p>")) + rest + "</section>";
-  }).join("") + "</div></div>";
+    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? R.length + "건" : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" style="--c:${itemC(f)}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || "<p>일정 없음</p>") + "</section>";
+  }).join("") + "</div>";
   $("ttl").textContent = `${y}년 ${name}`;
-  $("yhint").textContent = cat === "정기" ? (total ? "누르면 자세한 내용이 나옵니다." : `${y}년 정기회의가 아직 없습니다.` + (S.admin ? " '정기회의 추가·수정'에서 등록하세요." : ""))
+  $("yhint").textContent = cat === "정기" ? (total ? "색이 칠해진 날짜가 다음 회의입니다. 날짜를 누르면 자세한 내용이 나옵니다." : `${y}년 정기회의가 아직 없습니다.` + (S.admin ? " '정기회의 추가·수정'에서 등록하세요." : ""))
     : total ? `${y}년 전사 일정 ${total}건입니다. 누르면 자세한 내용이 나옵니다.` : `${y}년 전사 일정이 아직 없습니다.` + (S.admin ? " 엑셀(.xlsx)이나 CSV 파일을 올리면 바로 적용됩니다." : "");
   S.by = {}; if ($("ddlg").open) $("ddlg").close();
 }

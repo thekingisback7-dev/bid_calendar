@@ -24,12 +24,14 @@ window.CONFIG = {
   // 공용 계정 이메일. firestore.rules 와 Firebase 사용자 이메일이 이 값과 같아야 합니다.
   // 비밀번호는 절대 이 파일에 적지 마세요.
   loginEmail: "sales-calendar@example.com",
+  // 관리자 계정 이메일. 이 계정의 비밀번호로 들어오면 '전사·정기 일정 설정'·'일정 종류 설정' 버튼이 보입니다 (firestore.rules 와 같아야 함)
+  adminEmail: "sales-calendar-admin@example.com",
   // KAPT 입찰공고 대시보드 주소
   kaptUrl: "https://sskim2439-afk.github.io/kapt-dashboard/index.html",
   // 팀·팀장·담당자 명단은 여기에 적지 않습니다(공개 파일). 로그인 후 화면의 '팀 설정'에서 관리합니다.
   // 팀 타일 색. '팀 설정'에 적은 팀 순서대로 적용됩니다 (초록, 황금, 파랑, 보라, …)
   teamColors: ["#27935a", "#c08400", "#3566d6", "#6b46b8", "#0b7f8c", "#b5477a"],
-  // 일정 종류와 색
+  // 일정 종류와 색 (처음 기본값. 관리자가 화면에서 저장하면 그 내용이 우선합니다)
   // site: "none" = 현장과 무관(제목만 입력), "option" = 현장명·대수 선택 입력, 없으면 현장명·대수 필수
   types: [
     { name: "PT",         color: "#2257c5" },
@@ -72,7 +74,7 @@ main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .bar h2{font-size:21px;margin:0 8px;min-width:150px}
 .seg{display:flex}
-.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:8px 0 0 8px}.seg .btn:last-child{border-radius:0 8px 8px 0;border-left:0}
+.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:8px 0 0 8px}.seg .btn:last-child{border-radius:0 8px 8px 0}.seg .btn+.btn{border-left:0}
 .seg .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
 .sp{flex:1}
 .bar input,.bar select{min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:5px 10px}
@@ -99,6 +101,8 @@ main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .day:not(.w) .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm{display:inline-block;background:var(--t);color:#fff;font-weight:700;font-size:12px;line-height:1.35;border-radius:5px;padding:1px 7px;margin-right:5px}
 .day:not(.w) .ev:not(.k){white-space:normal;padding:3px 5px}.day:not(.w) .ev span+span{white-space:nowrap}.day:not(.w) .ev .st{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.day.dense{gap:2px}.day.dense:not(.w) .ev,.day.dense:not(.w) .ev:not(.k){font-size:12px;line-height:1.5;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.dense:not(.w) .ev .st{display:inline;margin:0 0 0 4px}.day.dense:not(.w) .tm{font-size:11px;padding:0 5px;margin-right:4px}
 .w .ev{padding:7px 9px;font-size:13.5px}
 .w .ev span{display:block}.w .ev .tm{display:inline-block;font-size:13px;margin:0 0 3px;padding:2px 9px}.w .ev .s{font-weight:700;font-size:14.5px}.w .ev .m{color:var(--muted);font-size:13px}
 .ev.k{border:1px dashed #a9b3c6;background:#fff;color:var(--muted)}
@@ -106,7 +110,17 @@ main{padding:14px 20px 40px;max-width:1720px;margin:auto}
 .empty{color:var(--muted);padding:12px 2px}
 dialog{border:0;border-radius:12px;padding:0;width:min(660px,calc(100vw - 20px));max-height:calc(100dvh - 20px);box-shadow:0 20px 60px rgba(10,23,52,.35);color:inherit}
 dialog::backdrop{background:rgba(12,22,46,.5)}
-form h3{margin:0;padding:16px 20px 4px;font-size:18px}
+.dh{position:sticky;top:0;z-index:7;background:#fff;display:flex;align-items:center;gap:10px;padding:10px 10px 8px 20px;border-bottom:1px solid var(--line)}.dh h3{margin:0;font-size:18px;flex:1}
+.dx{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#eef1f6;font-size:18px;line-height:1}.dx:hover{background:#dde3ed}
+.dv{position:sticky;top:0;height:0;z-index:7}.dv .dx{position:absolute;right:10px;top:14px;background:#fff}.vh{padding-right:64px!important}
+dialog .foot{position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:10px 20px}
+/* 일정 보기 패널: 넓은 화면은 오른쪽, 좁은 화면은 아래쪽. 달력을 가리지 않도록 그만큼 자리를 비운다 */
+dialog.side{position:fixed;inset:var(--pt,0) var(--pr,0) auto auto;width:380px;height:calc(100dvh - var(--pt,0px) - 12px);max-height:none;margin:0;border-radius:10px;border:1px solid var(--line);box-shadow:0 8px 26px rgba(20,35,70,.14);z-index:20}
+#vdlg{z-index:21}dialog.side[open]{display:flex;flex-direction:column}#dlist,#vbody{flex:1;min-height:0;overflow:auto}
+body.side #cal{padding-right:392px}.day.sel{box-shadow:inset 0 0 0 3px #6aa7ff}
+@media(max-width:1000px){dialog.side{inset:auto 0 0 0;width:100%;max-width:none;height:auto;max-height:52dvh;border:0;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(20,35,70,.28)}body.side{padding-bottom:52dvh}body.side #cal{padding-right:0}.day{scroll-margin-top:12px}}
+#dlist{padding:14px 16px;display:grid;gap:8px;align-content:start}
+#dlist .ev{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px;padding:9px 12px}#dlist .ev:not(.k)>*{grid-column:2}#dlist .ev>.hr{grid-column:1;grid-row:1/9;font-weight:700;font-size:14px;white-space:nowrap;letter-spacing:-.02em;align-self:center}#dlist .ev .tm{margin:0 6px 0 0}#dlist .hd b{font-size:14px}#dlist .ev.k{display:block}
 .grid{padding:8px 20px 4px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .f{grid-column:span 3;display:flex;flex-direction:column;gap:3px;position:relative;min-width:0}
 .f.c2{grid-column:span 2}.f.c4{grid-column:span 4}.f.c6{grid-column:span 6}
@@ -119,7 +133,6 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 #kbox{grid-column:span 6;background:#f3f6fb;border-radius:8px;padding:10px 13px;font-size:14px}
 #kbox dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:4px 0 0}#kbox dt{color:var(--muted);font-size:13px}#kbox dd{margin:0;font-weight:700}
 #kbox .link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:2px 0;font-size:13.5px}
-#vdlg{width:min(480px,calc(100vw - 20px))}
 .vh{padding:20px 24px 16px;border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
 .vh .tm{font-size:14px;padding:3px 11px;margin:0 6px 0 0}
 .vh .ty{color:var(--c);font-weight:700;font-size:15px}
@@ -130,6 +143,39 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
 .vk{margin:12px 24px 0;padding:11px 14px;background:#f3f6fb;border-radius:8px;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px 10px;font-size:14px}
 .vk small{color:var(--muted);font-size:13px;display:block}
 #vbody .hist{margin:14px 0 0;padding:0 24px}
+#xrows{padding:10px 20px 0;display:grid;gap:10px}
+.xr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafbfd}
+.xr label{font-size:13px;color:var(--muted);display:grid;gap:2px;min-width:0}.xr .w2{grid-column:span 2}.xr .w4{grid-column:1/-1}
+.xr input,.xr select{min-height:38px;width:100%;min-width:0;border:1px solid #c5cddb;border-radius:8px;padding:5px 9px;background:#fff;color:var(--text);font-size:14.5px}
+.xr .xc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.xc>span{width:34px}
+.xr .pk{display:block;position:relative;cursor:pointer}.xr .pk input{position:absolute;inset:0;width:100%;min-height:0;height:100%;opacity:0;margin:0;cursor:pointer}
+.pk b{display:block;font-weight:400;font-size:14.5px;color:var(--text);background:#fff;border:1px solid #c5cddb;border-radius:8px;padding:5px 12px;min-width:42px;text-align:center}
+.pk input:checked+b{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}.pk input:focus-visible+b{outline:3px solid #6aa7ff}
+.xr .nx{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--brand);font-weight:700}
+.xr .xb{grid-column:span 4;display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted)}
+.xtab,.xadds{display:flex;gap:8px;padding:10px 20px 0}.xtab .btn{flex:1}.xtab .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.xw{border:1px solid var(--line);border-radius:10px;background:#fafbfd}.xw summary{padding:9px 12px;cursor:pointer;font-weight:700}.xw summary small{font-weight:400;color:var(--muted);font-size:13.5px;margin-right:8px}
+.xw .xr{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+#q{flex:0 1 200px;min-width:120px}.bar .sp{flex:1 1 0}
+#scope{display:flex;gap:5px;flex-wrap:wrap}#scope button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:4px 12px;white-space:nowrap}#scope button:hover{background:#eef2f8}
+#scope button[aria-pressed=true]{background:var(--t,var(--navy));border-color:var(--t,var(--navy));color:#fff;font-weight:700}
+.yb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.yb span{flex:1;color:var(--muted);font-size:14px;min-width:200px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+.mon{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mon.now{border:2px solid var(--brand)}
+.mon h4{margin:0;padding:8px 13px;font-size:16px;background:#f1f4f9;display:flex;justify-content:space-between;align-items:baseline}.mon h4 small{font-weight:400;color:var(--muted);font-size:13px}.mon.now h4{background:var(--today)}
+.yr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:7px 13px;font-size:14px;line-height:1.45}.yr:hover{background:#eef3fb}
+.yr .yd{font-weight:700;color:var(--c)}.yr .yd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.yr b{font-weight:700}.yr em{font-style:normal;color:#414b61}.yr .yp{display:block;color:var(--muted);font-size:12.5px}
+.yr.past{opacity:.6}.mon p{margin:0;padding:9px 13px;color:#8a93a6;font-size:13.5px;border-top:1px solid var(--line)}
+#ubody{padding:14px 20px 6px;display:grid;gap:10px}#ubody p{margin:0}#ubody .ul{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.65}#ubody .bad{color:var(--red)}#ubody label{display:flex;gap:8px;align-items:center;min-height:30px}
+#xcl{display:flex;align-items:center;gap:9px;margin:8px 20px 0;cursor:pointer;width:fit-content}#xcol{width:46px;height:36px;padding:3px;border:1px solid #c5cddb;border-radius:8px;background:#fff;cursor:pointer}
+#xpaste{margin:10px 20px 0;padding:12px;background:#f3f6fb;border-radius:10px;display:grid;gap:8px;font-size:13.5px}#xpaste textarea{width:100%;border:1px solid #c5cddb;border-radius:8px;padding:8px 10px;white-space:pre;overflow-x:auto}
+#xpaste .ck{display:flex;gap:7px;align-items:center}#xpaste .btn{justify-self:start}
+#krows{padding:10px 20px 0;display:grid;gap:8px}
+.kr{display:grid;grid-template-columns:44px minmax(0,1fr) 190px auto;gap:8px;align-items:center}
+.kr input,.kr select{min-height:40px;width:100%;border:1px solid #c5cddb;border-radius:8px;padding:6px 10px;background:#fff}
+.kr input[type=color]{padding:4px;cursor:pointer}
+.kr div{display:flex;gap:4px}.kr .btn{padding:4px 9px;min-height:40px}
+#kadd{margin:10px 20px 6px}
 .foot{padding:12px 20px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hist{padding:4px 20px 0;color:var(--muted);font-size:13px}
 .err{color:var(--red);font-size:14px;min-height:0;margin:0}
@@ -143,10 +189,11 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   header,main,#notice{padding-left:12px;padding-right:12px}
   .logo{height:28px}header h1{font-size:20px;width:100%;order:1;padding:4px 0 2px;margin:0}header h1::before{display:none}#kaptStat{order:2;margin-right:auto}header .btn{order:3}
   .bar h2{order:-1;width:100%;margin:0}
-  .sp{display:none}#q{flex:1;min-width:120px}
+  .sp{display:none}#q{flex:1;min-width:120px}#scope{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.year{grid-template-columns:1fr}
   .day{min-height:78px;padding:2px 2px 5px}.dow{padding:5px;text-align:center}
-  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}.day:not(.w) .ev .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-all}
+  .day:not(.w) .ev{font-size:11.5px;padding:1px 3px;border-left-width:3px;white-space:normal}.day:not(.w) .ev:not(.k){padding:2px}.day:not(.w) .tm{font-size:11px;padding:0 4px;margin:0;display:block;text-align:center}.day:not(.w) .ev span+span{white-space:normal}.day.dense:not(.w) .ev,.day.dense:not(.w) .ev:not(.k){font-size:11px;white-space:normal;padding:1px 2px}.day.dense:not(.w) .ev .st{display:none}.day.dense:not(.w) .tm{margin:0;padding:0 3px}.day:not(.w) .ev .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-all}
   .cal.wk{grid-template-columns:1fr}.wk .dow{display:none}.wk .day{min-height:0;border-right:0}
+  .xr{grid-template-columns:1fr 1fr}.xr .xb{grid-column:span 2}.pk b{padding:5px 9px;min-width:36px}.xr .xc{gap:5px}#dlist{padding:12px}#dlist .ev{grid-template-columns:1fr}#dlist .ev:not(.k)>*,#dlist .ev>.hr{grid-column:1;grid-row:auto}.kr{grid-template-columns:44px minmax(0,1fr) auto}.kr select{grid-column:1/3;grid-row:2}.kr div{grid-column:3;grid-row:1/3;flex-direction:column}.kr{border-bottom:1px solid var(--line);padding-bottom:8px}
   .f,.f.c2,.f.c4{grid-column:span 6}.f.h{grid-column:span 3}
 }
 @media print{header .btn,.bar .btn,.bar input,.bar select,#notice,#toast{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
@@ -165,25 +212,26 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
   </form>
 </div>
 <div id="app" hidden>
-  <header><img class="logo" id="logo" alt="현대엘리베이터" src="data:image/png;base64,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"><h1>리모델링영업 일정 캘린더</h1><span id="kaptStat"></span><button class="btn" id="tset">팀 설정</button><button class="btn" id="out" hidden>로그아웃</button></header>
+  <header><img class="logo" id="logo" alt="현대엘리베이터" src="data:image/png;base64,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"><h1>리모델링영업 일정 캘린더</h1><span id="kaptStat"></span><button class="btn" id="xset" hidden>전사·정기 일정 설정</button><button class="btn" id="kset" hidden>일정 종류 설정</button><button class="btn" id="tset">팀 설정</button><button class="btn" id="out" hidden>로그아웃</button></header>
   <div id="notice" role="status" hidden></div>
   <main>
     <div class="bar">
       <button class="btn" id="prev" aria-label="이전">◀</button><button class="btn" id="tod">오늘</button><button class="btn" id="next" aria-label="다음">▶</button>
       <h2 id="ttl" aria-live="polite"></h2>
-      <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button></div>
+      <div class="seg"><button class="btn" id="vm">월간</button><button class="btn" id="vw">주간</button><button class="btn" id="vy">전사 일정</button></div>
       <span class="sp"></span>
-      <select id="ft" aria-label="팀 선택"></select>
+      <div id="scope" role="group" aria-label="누구 일정을 볼지"></div>
       <input id="q" type="search" placeholder="현장·제목·담당자 검색" aria-label="현장·제목·담당자 검색">
       <button class="btn pri" id="add">+ 일정 등록</button>
     </div>
     <div class="leg" id="leg"></div>
+    <div class="yb" id="yb" hidden><span id="yhint"></span><button class="btn" id="ytpl" hidden>양식 받기</button><button class="btn pri" id="yup" hidden>캘린더 파일 올리기</button><input type="file" id="yfile" accept=".xlsx,.csv" hidden></div>
     <div id="cal"></div>
   </main>
 </div>
 <dialog id="dlg" aria-labelledby="ft1">
   <form id="ef" novalidate>
-    <h3 id="ft1"></h3>
+    <div class="dh"><h3 id="ft1"></h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
     <div class="grid">
       <div class="f c2"><label for="type">일정 내용 <em>*</em></label><select id="type"></select></div>
       <div class="f c2"><label for="team">팀명 <em>*</em></label><select id="team"></select></div>
@@ -203,18 +251,56 @@ form h3{margin:0;padding:16px 20px 4px;font-size:18px}
     <div class="foot"><button type="button" class="btn del" id="del">삭제</button><span class="sp" style="display:block"></span><button type="button" class="btn" id="cancel">닫기</button><button class="btn pri" id="save">저장</button></div>
   </form>
 </dialog>
-<dialog id="vdlg" aria-labelledby="vsite">
+<dialog id="ddlg" class="side" aria-labelledby="dt1">
+  <div class="dh"><h3 id="dt1"></h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
+  <div id="dlist" class="w"></div>
+  <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn pri" id="dadd">+ 이 날짜에 일정 등록</button></div>
+</dialog>
+<dialog id="vdlg" class="side" aria-labelledby="vsite">
+  <div class="dv"><button type="button" class="dx" aria-label="닫기">✕</button></div>
   <div id="vbody"></div>
-  <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="vclose">닫기</button><button type="button" class="btn pri" id="vedit">수정</button></div>
+  <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn del" id="vskip" hidden>이 날만 빼기</button><button type="button" class="btn" id="vclose">닫기</button><button type="button" class="btn pri" id="vedit">수정</button></div>
 </dialog>
 <dialog id="tdlg" aria-labelledby="tt1">
   <form id="tf" novalidate>
-    <h3 id="tt1">팀 설정</h3>
+    <div class="dh"><h3 id="tt1">팀 설정</h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
     <div class="grid"><div class="f c6"><label for="ttxt">한 줄에 한 팀씩: 팀명 / 팀장 / 담당자 담당자 …</label>
       <textarea id="ttxt" rows="8" maxlength="5000" placeholder="1팀 / 홍길동 팀장 / 김하나 이두리 박세찬"></textarea></div></div>
     <p class="hist">담당자는 띄어쓰기나 쉼표로 구분합니다. 담당자를 비우면 팀장 칸의 분이 담당자가 됩니다. 저장하면 모든 사용자에게 적용되며, 이미 등록한 일정은 바뀌지 않습니다.</p>
     <p class="err" id="terr" role="alert" style="padding:6px 20px 0"></p>
     <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="tcancel">닫기</button><button class="btn pri" id="tsave">저장</button></div>
+  </form>
+</dialog>
+<dialog id="udlg" aria-labelledby="ut1">
+  <div class="dh"><h3 id="ut1">전사 일정 올리기</h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
+  <div id="ubody"></div>
+  <p class="err" id="uerr" role="alert" style="padding:0 20px"></p>
+  <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="ucancel">취소</button><button type="button" class="btn pri" id="uok">바로 적용</button></div>
+</dialog>
+<dialog id="xdlg" aria-labelledby="xt1">
+  <form id="xf" novalidate>
+    <div class="dh"><h3 id="xt1">전사·정기 일정 설정</h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
+    <div class="xtab" role="group" aria-label="구분"><button type="button" class="btn" data-c="정기"></button><button type="button" class="btn" data-c="전사"></button></div>
+    <p class="hist" id="xhelp"></p>
+    <label id="xcl"><input type="color" id="xcol"> <span></span></label>
+    <div id="xrows"></div>
+    <div id="xpaste" hidden><label for="xtxt">한 줄에 하나씩: 날짜 | 시간 | 일정 이름 | 장소 | 내용 (장소와 내용은 비워도 됩니다)</label>
+      <textarea id="xtxt" rows="7" placeholder="2027-01-05 | 09:00~10:30 | 전사 경영회의 | 본사 대회의실&#10;2027-01-12~2027-01-14 | | 대표님 해외 출장"></textarea>
+      <label class="ck"><input type="checkbox" id="xrep"> <span id="xrepl"></span></label>
+      <button type="button" class="btn" id="xput">목록에 넣기</button></div>
+    <div class="xadds"><button type="button" class="btn" id="xadd">+ 하나 추가</button><button type="button" class="btn" id="xmany">여러 건 붙여넣기</button></div>
+    <p class="err" id="xerr" role="alert" style="padding:6px 20px 0"></p>
+    <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="xcancel">닫기</button><button class="btn pri" id="xsave">저장</button></div>
+  </form>
+</dialog>
+<dialog id="kdlg" aria-labelledby="kt1">
+  <form id="kf" novalidate>
+    <div class="dh"><h3 id="kt1">일정 종류 설정</h3><button type="button" class="dx" aria-label="닫기">✕</button></div>
+    <div id="krows"></div>
+    <button type="button" class="btn" id="kadd">+ 종류 추가</button>
+    <p class="hist">위에서부터 입력 화면에 나오는 순서입니다. 이름을 바꾸거나 빼도 이미 등록한 일정은 예전 이름과 색 그대로 남습니다.</p>
+    <p class="err" id="kerr" role="alert" style="padding:6px 20px 0"></p>
+    <div class="foot"><span class="sp" style="display:block"></span><button type="button" class="btn" id="kcancel">닫기</button><button class="btn pri" id="ksave">저장</button></div>
   </form>
 </dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
@@ -229,9 +315,10 @@ const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
 const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
-const color = t => (C.types.find(x => x.name === t) || { color: "#5b6478" }).color;
+const kind = t => S.types.find(x => x.name === t) || S.old.find(x => x.name === t);   // 뺀 종류(old)도 예전 일정 표시에 쓴다
+const color = t => (kind(t) || { color: "#5b6478" }).color;
 const teamTile = t => { const i = S.teams.findIndex(x => x.name === t); return `<span class="tm" style="--t:${i < 0 ? "#6b7488" : C.teamColors[i % C.teamColors.length]}">${esc(t)}</span>`; };
-const S = { events: [], teams: [], kapt: [], idx: new Map(), view: matchMedia("(max-width:760px)").matches ? "week" : "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
+const S = { events: [], teams: [], types: C.types, old: [], fixed: [], offF: new Set(), scope: "", by: {}, xcat: "정기", admin: false, kapt: [], idx: new Map(), view: matchMedia("(max-width:760px)").matches ? "week" : "month", cur: new Date(), off: new Set(), showK: true, edit: null, link: null, noK: false };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -284,9 +371,13 @@ function resolve(e) {
 }
 
 /* ---------- 달력 ---------- */
+// 보기 범위: "" 전체, "*팀" 담당을 뺀 모든 팀, 그 외에는 팀 이름
+const isLead = t => /담당/.test(t);
+const inScope = t => !S.scope || (S.scope === "*팀" ? !isLead(t) : t === S.scope);
+const fixedInScope = f => !S.scope || (f.cat === "정기" && isLead(S.scope));   // 정기회의는 상무님 주최라 담당 보기에도 나온다
 function visible() {
-  const q = norm($("q").value), t = $("ft").value;
-  return S.events.filter(e => (!t || e.team === t) && (!q || norm(e.site).includes(q) || norm(e.manager).includes(q)));
+  const q = norm($("q").value);
+  return S.events.filter(e => inScope(e.team) && (!q || norm(e.site).includes(q) || norm(e.manager).includes(q)));
 }
 function items() {
   const by = {}, seen = new Set(), base = visible();
@@ -302,7 +393,23 @@ function items() {
   for (const d in by) by[d].sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
   return by;
 }
+// 전사 일정이 그 날짜(k)에 있는지
+const fixedOn = (f, k) => !(f.skip || []).includes(k) && (f.repeat === "once" ? k >= f.from && k <= (f.to || f.from) : f.days.includes(pd(k).getDay()) && (!f.weeks.length || f.weeks.includes(weekNo(k))) && k >= f.from && (!f.to || k <= f.to));
+// 몇 주차인지. 한 주는 월~일이고, 그 주의 목요일이 속한 달의 주차로 센다 (한 주가 두 달에 걸쳐도 1주차가 겹치거나 빠지지 않음)
+const weekNo = k => { const d = pd(k); return Math.ceil(addD(d, 3 - (d.getDay() + 6) % 7).getDate() / 7); };
+const WK = [1, 2, 3, 4, 5, 6, 0];   // 월요일부터
+// 예전 형식(요일 하나)으로 저장된 일정도 읽는다
+const CAT = { "전사": { c: "#12294f", l: "전사 일정" }, "정기": { c: "#7a4a2b", l: "정기회의" } };
+// 구분별 타일 색: 저장된 일정에 함께 들어 있고, 없으면 기본색
+const catC = c => (S.fixed.find(f => f.cat === c && /^#[0-9a-f]{6}$/i.test(f.color)) || { color: CAT[c].c }).color;
+const fixedNorm = f => { if (!f.memo) f = { ...f, memo: "" }; const once = f.repeat === "once", old = !once && f.repeat !== "week"; return { ...f, cat: CAT[f.cat] ? f.cat : once ? "전사" : "정기", repeat: once ? "once" : "week", weeks: f.weeks || [], days: old ? [Number(f.repeat)] : f.days || [] }; };
+const allTile = f => `<span class="tm" style="--t:${catC(f.cat)}">${f.cat}</span>`;
 function chip(x, w) {
+  if (x.f) {
+    const f = x.f, tm = f.start ? f.start + (w && f.end ? "~" + f.end : "") : "", st = `style="--c:${catC(f.cat)}" data-id="F|${esc(f.id)}|${x.d}" title="${esc([CAT[f.cat].l, tm, f.title, f.place].filter(Boolean).join(" · "))}"`;
+    return w ? `<button class="ev" ${st}>${allTile(f)}<span>${tm || "시간 미정"}</span><span class="s">${esc(f.title)}</span>${f.place ? `<span class="m">${esc(f.place)}</span>` : ""}</button>`
+      : `<button class="ev" ${st}>${allTile(f)}<span>${tm}</span><span class="st">${esc(f.title)}</span></button>`;
+  }
   const e = x.e, id = esc(e.id);
   if (x.k) return `<button class="ev k" data-id="${id}" title="${esc(x.k + " · " + e.site + " " + e.units + "대 · " + e.team)}"><b>${esc(x.k)}</b> ${esc(e.site)}</button>`;
   const tm = e.start ? e.start + (w && e.end ? "~" + e.end : "") : "", name = e.site + (e.units ? ` ${e.units}대` : "");
@@ -312,47 +419,116 @@ function chip(x, w) {
   if (!w) return `<button class="ev" ${st}>${teamTile(e.team)}<span>${tm} <b>${esc(e.type)}</b></span><span class="st">${esc(e.site)}</span></button>`;
   return `<button class="ev" ${st}>${teamTile(e.team)}<span><b>${esc(e.type)}</b> ${tm || "시간 미정"}</span><span class="s">${esc(name)}</span><span class="m">${esc([e.manager, e.place].filter(Boolean).join(" · "))}</span></button>`;
 }
+/* ---------- 전사 일정 탭: 1월~12월 한눈에 ---------- */
+function yearRows(f, y, m) {   // 한 일정이 그 달에 나오는 날짜 묶음
+  const L = [], n = new Date(y, m, 0).getDate(); for (let d = 1; d <= n; d++) { const k = `${y}-${p2(m)}-${p2(d)}`; if (fixedOn(f, k)) L.push(k); }
+  if (!L.length) return null; const w = k => DOW[pd(k).getDay()], a = L[0], z = L[L.length - 1];
+  const label = f.repeat === "once" ? (a === z ? `${+a.slice(8)}일(${w(a)})` : `${+a.slice(8)}~${+z.slice(8)}일`) : L.length === 1 ? `${+a.slice(8)}일(${w(a)})` : L.map(k => +k.slice(8)).join("·") + "일";
+  return { f, k: a, z, label, s: a + (f.start || "00") };
+}
+function renderYear() {
+  const y = S.cur.getFullYear(), now = iso(new Date()), q = norm($("q").value); let total = 0;
+  const F = S.fixed.filter(f => f.cat === "전사" && (!q || norm(f.title + f.memo).includes(q)));
+  $("cal").innerHTML = `<div class="year" style="--c:${catC("전사")}">` + Array.from({ length: 12 }, (_, i) => {
+    const R = F.map(f => yearRows(f, y, i + 1)).filter(Boolean).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0); total += R.length;
+    return `<section class="mon${now.startsWith(`${y}-${p2(i + 1)}`) ? " now" : ""}"><h4>${i + 1}월 <small>${R.length ? R.length + "건" : ""}</small></h4>` + (R.map(({ f, k, z, label }) => `<button class="yr${z < now ? " past" : ""}" data-id="F|${esc(f.id)}|${k}" data-d="${k}"><span class="yd">${label}${f.start ? `<small>${f.start}${f.end ? "~" + f.end : ""}</small>` : ""}</span><span><b>${esc(f.title)}</b>${f.memo ? `<em> - ${esc(f.memo)}</em>` : ""}${f.place ? `<span class="yp">${esc(f.place)}</span>` : ""}</span></button>`).join("") || "<p>일정 없음</p>") + "</section>";
+  }).join("") + "</div>";
+  $("ttl").textContent = `${y}년 전사 일정`; $("yhint").textContent = total ? `${y}년 전사 일정 ${total}건입니다. 누르면 자세한 내용이 나옵니다.` : `${y}년 전사 일정이 아직 없습니다.` + (S.admin ? " 엑셀(.xlsx)이나 CSV 파일을 올리면 바로 적용됩니다." : "");
+  S.by = {}; if ($("ddlg").open) $("ddlg").close();
+}
 function render() {
+  const Y = S.view === "year"; $("vy").setAttribute("aria-pressed", Y); $("leg").hidden = $("scope").hidden = Y; $("yb").hidden = !Y; $("yup").hidden = $("ytpl").hidden = !S.admin;
+  if (Y) { $("vm").setAttribute("aria-pressed", false); $("vw").setAttribute("aria-pressed", false); renderYear(); return markDay(); }
   const W = S.view === "week", c = S.cur, by = items(), today = iso(new Date());
   const first = W ? addD(c, -c.getDay()) : addD(new Date(c.getFullYear(), c.getMonth(), 1), -new Date(c.getFullYear(), c.getMonth(), 1).getDay());
   const n = W ? 7 : Math.ceil((new Date(c.getFullYear(), c.getMonth(), 1).getDay() + new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate()) / 7) * 7;
-  const last = addD(first, 6);
+  const last = addD(first, 6), fq = norm($("q").value);
+  for (let i = 0; i < n; i++) {
+    const k = iso(addD(first, i)), F = S.fixed.filter(f => fixedInScope(f) && !S.offF.has(f.cat) && fixedOn(f, k) && (!fq || norm(f.title).includes(fq)));
+    if (!F.length) continue;
+    const c = (a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0, X = F.map(f => ({ f, d: k, s: f.start || "00" })).sort(c);
+    by[k] = W ? [...X, ...(by[k] || [])].sort(c) : [...X, ...(by[k] || [])];   // 월간은 전사·정기를 맨 위에, 주간은 시간순
+  }
   $("ttl").textContent = W ? `${first.getFullYear()}년 ${first.getMonth() + 1}월 ${first.getDate()}일 ~ ${last.getMonth() + 1}월 ${last.getDate()}일` : `${c.getFullYear()}년 ${c.getMonth() + 1}월`;
   $("vm").setAttribute("aria-pressed", !W); $("vw").setAttribute("aria-pressed", W);
   const cls = i => i === 0 ? " sun" : i === 6 ? " sat" : "";
   let h = `<div class="cal${W ? " wk" : ""}">` + DOW.map((d, i) => `<div class="dow${cls(i)}">${d}</div>`).join("");
   for (let i = 0; i < n; i++) {
     const d = addD(first, i), k = iso(d), out = !W && d.getMonth() !== c.getMonth();
-    h += `<div class="day${W ? " w" : ""}${out ? " out" : ""}${k === today ? " today" : ""}" data-d="${k}"><button class="dn${cls(i % 7)}" ${k === today ? 'style="color:#fff"' : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 일정 등록">${W ? `${d.getMonth() + 1}/${d.getDate()} (${DOW[i]})` : d.getDate()}</button>${(by[k] || []).map(x => chip(x, W)).join("")}</div>`;
+    h += `<div class="day${W ? " w" : (by[k] || []).length > 3 ? " dense" : ""}${out ? " out" : ""}${k === today ? " today" : ""}" data-d="${k}"><button class="dn${cls(i % 7)}" ${k === today ? 'style="color:#fff"' : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${(by[k] || []).length ? "일정 보기" : "일정 등록"}">${W ? `${d.getMonth() + 1}/${d.getDate()} (${DOW[i]})` : d.getDate()}</button>${(by[k] || []).map(x => chip(x, W)).join("")}</div>`;
   }
-  $("cal").innerHTML = h + "</div>";
-  $("leg").innerHTML = C.types.map(t => `<button data-t="${esc(t.name)}" style="--c:${t.color}" aria-pressed="${!S.off.has(t.name)}"><i></i>${esc(t.name)}</button>`).join("") + `<button class="k" data-k="1" aria-pressed="${S.showK}"><i></i>KAPT 공고일·마감일</button>`;
+  S.by = by; $("cal").innerHTML = h + "</div>"; if ($("ddlg").open) document.querySelector(`.day[data-d="${dayK}"]`) ? drawDay() : $("ddlg").close(); markDay();
+  $("leg").innerHTML = S.types.map(t => `<button data-t="${esc(t.name)}" style="--c:${t.color}" aria-pressed="${!S.off.has(t.name)}"><i></i>${esc(t.name)}</button>`).join("") + Object.keys(CAT).map(c => `<button data-f="${c}" style="--c:${catC(c)}" aria-pressed="${!S.offF.has(c)}"><i></i>${CAT[c].l}</button>`).join("") + `<button class="k" data-k="1" aria-pressed="${S.showK}"><i></i>KAPT 공고일·마감일</button>`;
 }
 function lists() {
   const u = f => [...new Set(S.events.map(e => e[f]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
-  const teams = [...new Set([...S.teams.map(t => t.name), ...u("team")])], v = $("ft").value;
-  $("ft").innerHTML = `<option value="">전체 팀</option>` + teams.map(t => `<option>${esc(t)}</option>`).join(""); $("ft").value = teams.includes(v) ? v : "";
+  const teams = [...new Set([...S.teams.map(t => t.name), ...u("team")])];
+  const many = teams.some(isLead) && teams.filter(t => !isLead(t)).length > 1;
+  if (S.scope && S.scope !== "*팀" && !teams.includes(S.scope) || S.scope === "*팀" && !many) S.scope = "";
+  const col = t => { const i = S.teams.findIndex(x => x.name === t); return i < 0 ? "#6b7488" : C.teamColors[i % C.teamColors.length]; };
+  $("scope").innerHTML = [["", "전체"], ...teams.filter(isLead).map(t => [t, t]), ...(many ? [["*팀", "팀 전체"]] : []), ...teams.filter(t => !isLead(t)).map(t => [t, t])].map(([v, l]) => `<button data-s="${esc(v)}" aria-pressed="${S.scope === v}"${v && v !== "*팀" ? ` style="--t:${col(v)}"` : ""}>${esc(l)}</button>`).join("");
 }
 function move(n) {
-  const c = S.cur; S.cur = S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
+  const c = S.cur; S.cur = S.view === "year" ? new Date(c.getFullYear() + n, c.getMonth(), 1) : S.view === "week" ? addD(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1); render();
 }
 $("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
 $("tod").onclick = () => { S.cur = new Date(); render(); };
 const setView = v => { S.view = v; const t = new Date(); if (v === "week" && S.cur.getDate() === 1 && S.cur.getMonth() === t.getMonth() && S.cur.getFullYear() === t.getFullYear()) S.cur = t; render(); };
-$("vm").onclick = () => setView("month"); $("vw").onclick = () => setView("week");
-$("q").oninput = render; $("ft").onchange = render; $("add").onclick = () => openForm();
+$("vm").onclick = () => setView("month"); $("vw").onclick = () => setView("week"); $("vy").onclick = () => setView("year");
+$("q").oninput = render; $("scope").onclick = ev => { const b = ev.target.closest("[data-s]"); if (b) { S.scope = b.dataset.s; lists(); render(); } }; $("add").onclick = () => openForm();
 $("leg").onclick = ev => {
   const b = ev.target.closest("button"); if (!b) return;
-  if (b.dataset.k) S.showK = !S.showK; else S.off.has(b.dataset.t) ? S.off.delete(b.dataset.t) : S.off.add(b.dataset.t);
+  if (b.dataset.k) S.showK = !S.showK; else if (b.dataset.f) S.offF.has(b.dataset.f) ? S.offF.delete(b.dataset.f) : S.offF.add(b.dataset.f); else S.off.has(b.dataset.t) ? S.off.delete(b.dataset.t) : S.off.add(b.dataset.t);
   render();
 };
+/* ---------- 하루 일정 모아보기 ---------- */
+let dayK = "";
+const dayItems = () => [...(S.by[dayK] || [])].sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
+function drawDay() {
+  const d = pd(dayK), L = dayItems(), n = L.filter(x => !x.k).length;
+  $("dt1").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]}) 일정 ${n}건`;
+  $("dlist").innerHTML = L.map(x => {
+    if (x.k) return chip(x, true);
+    const e = x.f || x.e, m = x.f ? [e.memo, e.place].filter(Boolean).join(" · ") : [e.manager, e.place].filter(Boolean).join(" · ");
+    return `<button class="ev" style="--c:${x.f ? catC(e.cat) : color(e.type)}" data-id="${x.f ? `F|${esc(e.id)}|${x.d}` : esc(e.id)}"><span class="hr">${e.start ? e.start + (e.end ? "~" + e.end : "") : "시간 미정"}</span><span class="hd">${x.f ? allTile(e) : teamTile(e.team) + `<b>${esc(e.type)}</b>`}</span><span class="s">${esc(x.f ? e.title : e.site)}${e.units ? ` ${e.units}대` : ""}</span>${m ? `<span class="m">${esc(m)}</span>` : ""}</button>`;
+  }).join("") || `<p class="empty">일정이 없습니다.</p>`;
+}
+$("dlist").onclick = ev => { const b = ev.target.closest("[data-id]"); if (b) openView(b.dataset.id); };
+$("dadd").onclick = () => openForm(null, dayK);
+// 패널이 열리고 닫힐 때 달력 자리와 선택 표시를 맞춘다
+function placeSide() {   // 패널을 달력 윗선에 맞추고, 스크롤하면 화면 위에 붙인다
+  const c = $("cal").getBoundingClientRect(), t = document.documentElement.style;
+  t.setProperty("--pt", Math.max(12, Math.min(c.top, innerHeight * .6)) + "px"); t.setProperty("--pr", document.documentElement.clientWidth - c.right + "px");
+}
+addEventListener("scroll", placeSide, { passive: true }); addEventListener("resize", placeSide);
+function markDay(scroll) {
+  placeSide();
+  const on = $("ddlg").open || $("vdlg").open; document.body.classList.toggle("side", on);
+  document.querySelectorAll(".day.sel").forEach(x => x.classList.remove("sel"));
+  const c = on && document.querySelector(`.day[data-d="${dayK}"]`); if (!c) return;
+  c.classList.add("sel"); if (scroll && innerWidth <= 1000) c.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function openDay(k) { dayK = k; if ($("vdlg").open) $("vdlg").close(); drawDay(); if (!$("ddlg").open) $("ddlg").show(); markDay(true); }
+for (const d of ["ddlg", "vdlg"]) $(d).addEventListener("close", () => markDay());
+// 패널이 열려 있을 때 빈 곳을 누르면 닫는다 (버튼·입력칸·패널 내용은 제외)
+document.addEventListener("click", ev => {
+  if (ev.kept || !document.body.classList.contains("side") || document.querySelector("dialog:modal")) return;
+  const t = ev.target; if (t.closest("dialog, #toast") ? t !== $("dlist") : t.closest("button:not(.dn), input, select, a, label")) return;
+  for (const d of ["vdlg", "ddlg"]) if ($(d).open) $(d).close();
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !document.querySelector("dialog:modal")) ($("vdlg").open ? $("vdlg") : $("ddlg")).close(); });
+document.addEventListener("click", ev => { const b = ev.target.closest(".dx"); if (b) b.closest("dialog").close(); });
 $("cal").onclick = ev => {
   const b = ev.target.closest("[data-id]"), d = ev.target.closest("[data-d]");
-  if (b) openView(b.dataset.id); else if (d) openForm(null, d.dataset.d);
+  const side = document.body.classList.contains("side"), has = d && (S.by[d.dataset.d] || []).length;
+  if (!b && side && (!has || d.dataset.d === dayK)) return;   // 빈 날짜나 이미 고른 날짜: 아래 '빈 곳' 처리에서 패널을 닫는다
+  ev.kept = true;
+  if (b) { dayK = d.dataset.d; if ($("ddlg").open) drawDay(); openView(b.dataset.id); markDay(true); }
+  else if (has) openDay(d.dataset.d);
+  else if (d) openForm(null, d.dataset.d);
 };
 
 /* ---------- 입력 창 ---------- */
-$("type").innerHTML = C.types.map(t => `<option>${esc(t.name)}</option>`).join("");
 // 30분 단위 시간 목록 (06:00 ~ 22:00)
 const TIMES = Array.from({ length: 33 }, (_, i) => `${p2(6 + (i >> 1))}:${i % 2 ? "30" : "00"}`);
 const F = ["site", "units", "type", "team", "manager", "date", "start", "end", "place", "memo"];
@@ -375,19 +551,35 @@ const history = e => `등록: ${e.createdBy} ${when(e.createdAt)}` + (e.updatedA
 /* ---------- 보기 창 (여기서 '수정'을 누르면 입력 창이 열린다) ---------- */
 let viewId = null;
 const md = d => d ? `${+d.slice(5, 7)}월 ${+d.slice(8)}일` : "미정";
+const DAYN = f => f.repeat === "once" ? CAT[f.cat].l : `${f.weeks.length ? f.weeks.join("·") + "주차" : "매주"} ${WK.filter(d => f.days.includes(d)).map(d => DOW[d]).join("·")}요일`;
+function drawFixed() {
+  const [, id, k] = viewId.split("|"), f = S.fixed.find(x => x.id === id); if (!f || !fixedOn(f, k)) return $("vdlg").close();
+  const d = pd(k);
+  $("vbody").innerHTML = `<div class="vh" style="--c:${catC(f.cat)}">${allTile(f)}<span class="ty">${DAYN(f)}</span><h3 id="vsite">${esc(f.title)}</h3></div>
+<dl class="vl"><dt>일시</dt><dd class="big">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${f.start ? f.start + (f.end ? " ~ " + f.end : "") : "시간 미정"}</dd>${f.repeat === "once" && f.to && f.to !== f.from ? `<dt>기간</dt><dd>${md(f.from)} ~ ${md(f.to)}</dd>` : ""}${f.place ? `<dt>장소</dt><dd>${esc(f.place)}</dd>` : ""}${f.memo ? `<dt>내용</dt><dd>${esc(f.memo)}</dd>` : ""}</dl>`;
+  $("vedit").hidden = !S.admin; $("vskip").hidden = !S.admin || f.repeat === "once";
+}
 function drawView() {
+  if (viewId.startsWith("F|")) return drawFixed();
+  $("vedit").hidden = false; $("vskip").hidden = true;
   const e = S.events.find(x => x.id === viewId); if (!e) return $("vdlg").close();
   const d = pd(e.date), k = resolve(e), row = (l, v, c = "") => v ? `<dt>${l}</dt><dd class="${c}">${esc(v)}</dd>` : "";
   $("vbody").innerHTML = `<div class="vh" style="--c:${color(e.type)}">${teamTile(e.team)}<span class="ty">${esc(e.type)}</span><h3 id="vsite">${esc(e.site)}${e.units ? ` <span class="un">${e.units}대</span>` : ""}</h3></div>
 <dl class="vl">${row("일시", `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})\n${e.start ? e.start + (e.end ? " ~ " + e.end : "") : "시간 미정"}`, "big")}${row("담당자", e.manager)}${row("장소", e.place)}${row("메모", e.memo)}</dl>
 ${k ? `<div class="vk"><div><small>1차 공고일</small>${esc(md(k.d1))}</div><div><small>최종공고일 (${esc(k.round)}차)</small>${esc(md(k.dl))}</div><div><small>입찰마감일</small>${esc(md(k.close))}</div></div>` : ""}<p class="hist">${esc(history(e)).replace(" / 마지막", "<br>마지막")}</p>`;
 }
-function openView(id) { viewId = id; drawView(); $("vdlg").showModal(); $("vclose").focus(); }
+function openView(id) { viewId = id; if (!$("vdlg").open) $("vdlg").show(); drawView(); }
 $("vclose").onclick = () => $("vdlg").close();
-$("vdlg").onclick = ev => { if (ev.target === $("vdlg")) $("vdlg").close(); };   // 바깥을 누르면 닫힘
-$("vedit").onclick = () => { const e = S.events.find(x => x.id === viewId); $("vdlg").close(); if (e) openForm(e); };
+$("vskip").onclick = async () => {
+  const [, id, k] = viewId.split("|"), prev = S.fixed;
+  if (!confirm(`${md(k)} 하루만 이 일정을 뺄까요? 다른 날은 그대로 나옵니다.`)) return;
+  try { await db.setFixed(prev.map(f => f.id === id ? { ...f, skip: [...(f.skip || []), k] } : f)); $("vdlg").close(); toast("이 날만 뺐습니다.", "되돌리기", () => db.setFixed(prev).catch(() => toast("되돌리지 못했습니다."))); }
+  catch (e) { toast("저장하지 못했습니다. (" + (e.code || e.message) + ")"); }
+};
+$("vedit").onclick = () => { if (viewId.startsWith("F|")) { const f = S.fixed.find(x => x.id === viewId.split("|")[1]); $("vdlg").close(); return openFixed(f); } const e = S.events.find(x => x.id === viewId); $("vdlg").close(); if (e) openForm(e); };
 function openForm(e, date) {
   S.edit = e || null; S.link = e ? e.kapt : null; S.noK = !!(e && e.noKapt); S.auto = !(e && e.kapt);
+  $("type").innerHTML = S.types.map(t => `<option>${esc(t.name)}</option>`).join("");
   options("start", TIMES, e ? e.start : "", "시간 미정"); options("end", TIMES, e ? e.end : "", "선택 안 함");
   for (const f of F) $(f).value = e ? e[f] || "" : "";
   if (e && $("type").value !== e.type) { $("type").add(new Option(e.type)); $("type").value = e.type; }
@@ -416,7 +608,7 @@ $("kbox").onclick = ev => {
   syncLink();
 };
 // 일정 종류에 따라 현장명·대수 칸을 바꾼다
-const mode = () => (C.types.find(t => t.name === $("type").value) || {}).site || "must";
+const mode = () => { const t = kind($("type").value); return t ? t.site || "must" : "option"; };
 function applyMode() {
   const m = mode(), none = m === "none";
   $("lsite").textContent = none ? "제목" : m === "option" ? "현장명 또는 제목" : "현장명";
@@ -509,6 +701,270 @@ $("tf").onsubmit = async ev => {
   catch (e) { err(e.code === "permission-denied" ? "저장 권한이 없습니다. 새 firestore.rules를 Firebase에 게시했는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"); }
   finally { $("tsave").disabled = false; }
 };
+/* ---------- 전사 일정 설정 (관리자만) ---------- */
+const sel1 = (L, v) => L.map(([a, b]) => `<option value="${a}"${String(v) === String(a) ? " selected" : ""}>${b}</option>`).join("");
+const timeSel = (v, ph) => sel1([["", ph], ...(v && !TIMES.includes(v) ? [...TIMES, v].sort() : TIMES).map(t => [t, t])], v);
+const pickBtn = (type, name, v, label, on) => `<label class="pk"><input type="${type}" name="${name}" value="${v}"${on ? " checked" : ""}><b>${label}</b></label>`;
+// 입력 칸 하나의 현재 값
+function readRow(w) {
+  const v = n => w.querySelector(`[name=${n}]`).value.trim(), on = n => [...w.querySelectorAll(`[name=${n}]:checked`)].map(x => Number(x.value)), once = w.querySelector("input[type=radio]:checked").value === "once";
+  return { id: w.dataset.id, cat: w.dataset.cat, title: v("title"), memo: v("memo"), place: v("place"), repeat: once ? "once" : "week", weeks: once ? [] : on("wk"), days: once ? [] : on("dy"), from: v("from"), to: v("to"), start: v("start"), end: v("end"), skip: w.dataset.skip ? w.dataset.skip.split(",") : [] };
+}
+// 반복/하루만에 따라 칸을 바꾸고, 실제로 나올 날짜를 보여준다
+function syncRow(w) {
+  const f = readRow(w), once = f.repeat === "once"; let t = "";
+  w.querySelectorAll(".rp").forEach(x => x.hidden = once); w.querySelector(".fl").textContent = once ? "날짜" : "시작일"; w.querySelector(".tt").textContent = once ? "마지막 날 (여러 날일 때)" : "종료일 (선택)";
+  if (!once && !f.days.length) t = "요일을 골라 주세요.";
+  else if (!once && f.from) {
+    const L = [], now = iso(new Date()), a = pd(f.from > now ? f.from : now);
+    for (let i = 0; i < 400 && L.length < 5; i++) { const k = iso(addD(a, i)); if (fixedOn(f, k)) L.push(`${+k.slice(5, 7)}/${+k.slice(8)}(${DOW[pd(k).getDay()]})`); }
+    t = `${DAYN(f)} → ` + (L.length ? "다음 일정: " + L.join(", ") : "앞으로 나올 날짜가 없습니다.");
+  }
+  w.querySelector(".nx").textContent = t;
+  w.querySelector("summary").innerHTML = `<small>${esc(once ? (f.from ? `${f.from.slice(0, 4)}. ${+f.from.slice(5, 7)}/${+f.from.slice(8)}(${DOW[pd(f.from).getDay()]})` + (f.to && f.to !== f.from ? ` ~ ${+f.to.slice(5, 7)}/${+f.to.slice(8)}` : "") : "날짜 없음") : f.days.length ? DAYN(f) : "요일 없음")} ${f.start}</small>${esc(f.title || "새 일정")}`;
+}
+const fixedRow = (f, open) => `<details class="xw" data-id="${esc(f.id)}" data-cat="${f.cat}" data-skip="${esc((f.skip || []).join(","))}"${open ? " open" : ""}><summary></summary><div class="xr">
+<label class="w2">일정 이름<input name="title" maxlength="50" value="${esc(f.title)}" placeholder="예: 주간 영업회의"></label><label class="w2">장소<input name="place" maxlength="100" value="${esc(f.place)}"></label>
+<label class="w4">내용<input name="memo" maxlength="300" value="${esc(f.memo)}" placeholder="예: 1분기 실적 보고"></label>
+<div class="xc"><span>반복</span>${pickBtn("radio", "r" + f.id, "week", "반복", f.repeat === "week")}${pickBtn("radio", "r" + f.id, "once", "하루만", f.repeat === "once")}</div>
+<div class="xc rp"><span>주차</span>${pickBtn("checkbox", "all", "", "매주", !f.weeks.length)}${[1, 2, 3, 4, 5].map(n => pickBtn("checkbox", "wk", n, n + "주", f.weeks.includes(n))).join("")}</div>
+<div class="xc rp"><span>요일</span>${WK.map(d => pickBtn("checkbox", "dy", d, DOW[d], f.days.includes(d))).join("")}</div>
+<label><span class="fl"></span><input type="date" name="from" max="2099-12-31" value="${esc(f.from)}"></label><label class="tl"><span class="tt"></span><input type="date" name="to" max="2099-12-31" value="${esc(f.to)}"></label><label>시작 시간<select name="start">${timeSel(f.start, "시간 미정")}</select></label><label>종료 시간<select name="end">${timeSel(f.end, "선택 안 함")}</select></label>
+<p class="nx" role="status"></p>
+<div class="xb">${(f.skip || []).length ? `<span>뺀 날 ${f.skip.length}일</span><button type="button" class="btn" data-m="skip">모두 되살리기</button>` : ""}<button type="button" class="btn del" data-m="del">이 일정 삭제</button></div></div></details>`;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function openFixed(f) {
+  $("xrows").innerHTML = S.fixed.map(x => fixedRow(x, f && x.id === f.id)).join(""); [...$("xrows").children].forEach(syncRow);
+  $("xerr").textContent = ""; $("xtxt").value = ""; $("xrep").checked = false; $("xpaste").hidden = true;
+  S.xcol = { "정기": catC("정기"), "전사": catC("전사") }; tab(f ? f.cat : S.xcat); $("xdlg").showModal();
+  const o = $("xrows").querySelector("[open]"); if (o) o.scrollIntoView({ block: "nearest" });
+}
+// 정기회의 / 전사 일정 탭
+function tab(c) {
+  S.xcat = c; const L = [...$("xrows").children];
+  L.forEach(w => w.hidden = w.dataset.cat !== c);
+  document.querySelectorAll(".xtab .btn").forEach(b => { b.textContent = `${CAT[b.dataset.c].l} ${L.filter(w => w.dataset.cat === b.dataset.c).length}건`; b.setAttribute("aria-pressed", b.dataset.c === c); });
+  $("xcol").value = S.xcol[c]; $("xcl").querySelector("span").textContent = `${CAT[c].l} 타일 색 (눌러서 변경)`; $("xcl").hidden = !L.some(w => w.dataset.cat === c);
+  $("xhelp").textContent = c === "정기" ? "상무님 주최 팀장회의처럼 반복되는 회의입니다. 주차와 요일을 눌러서 고르세요. 모든 팀의 달력에 나옵니다." : "대표님 일정이나 중요한 회의처럼 회사 전체 일정입니다. 여러 건은 한 번에 붙여 넣을 수 있습니다. 모든 팀의 달력에 나옵니다.";
+  $("xrepl").textContent = `기존 ${CAT[c].l}을(를) 모두 지우고 새로 넣기`.replace("일정을(를)", "일정을").replace("회의을(를)", "회의를");
+}
+document.querySelector(".xtab").onclick = ev => { const b = ev.target.closest("[data-c]"); if (b) tab(b.dataset.c); };
+function addFixed(f, open = true) {
+  $("xrows").insertAdjacentHTML("beforeend", fixedRow({ id: newId(), cat: S.xcat, title: "", memo: "", place: "", repeat: S.xcat === "전사" ? "once" : "week", weeks: [], days: [], from: iso(new Date()), to: "", start: "", end: "", ...f }, open)); syncRow($("xrows").lastElementChild);
+}
+/* 붙여넣기 해석: 날짜 | 시간 | 일정 이름 | 장소 (탭 구분도 가능, 시작·종료가 다른 칸이어도 됨) */
+function readDate(t, base) {
+  let m = t.match(/^(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/), y, mo, d;
+  if (m) { [y, mo, d] = [m[1], m[2], m[3]].map(x => x && Number(x)); if (!y) { const n = new Date(); y = base ? +base.slice(0, 4) : n.getFullYear(); if (!base && new Date(y, mo - 1, d) < addD(n, -90)) y++; else if (base && `${p2(mo)}-${p2(d)}` < base.slice(5)) y++; } }
+  else if (base && (m = t.match(/^(\d{1,2})\s*일?/))) [y, mo, d] = [+base.slice(0, 4), +base.slice(5, 7), +m[1]];
+  else return "";
+  const x = new Date(y, mo - 1, d); return x.getMonth() === mo - 1 && x.getDate() === d ? iso(x) : "";
+}
+function readTime(t) {
+  const m = t.match(/^(오전|오후)?\s*(\d{1,2})(?::(\d{2})(?::\d{2})?|\s*시\s*(?:(\d{1,2})\s*분|(반))?)$/); if (!m) return null;
+  let h = +m[2]; const n = m[5] ? 30 : +(m[3] || m[4] || 0); if (m[1] === "오후" && h < 12) h += 12; if (m[1] === "오전" && h === 12) h = 0;
+  return h < 24 && n < 60 ? `${p2(h)}:${p2(n)}` : null;
+}
+function readLines(txt) {
+  const L = [], bad = [];
+  txt.split("\n").forEach((l, i) => {
+    if (!l.trim()) return; const c = l.split(/\t|\|/).map(x => x.trim()); if (/^(날짜|일자)/.test(c[0])) return;
+    const err = m => bad.push(`${i + 1}번째 줄: ${m}`), [a, b] = c[0].split("~").map(x => x.trim()), from = readDate(a), to = b ? readDate(b, from) : "";
+    if (!from || (b && (!to || to < from))) return err("날짜를 읽지 못했습니다");
+    let tm = c[1] || "", k = 2; if (c.length > 3 && c[2] !== undefined && (readTime(c[2]) || (!c[2] && c.length > 4))) { tm = [tm, c[2]].filter(Boolean).join("~"); k = 3; }
+    const T = /^(종일|미정|-)?$/.test(tm) ? [] : tm.split("~").filter(x => x.trim()).map(x => readTime(x.trim()));
+    if (T.includes(null)) return err(`시간을 읽지 못했습니다 (${tm})`);
+    if (T[1] && T[1] <= T[0]) return err("종료 시간이 시작 시간보다 빠릅니다");
+    if (!c[k]) return err("일정 이름이 없습니다");
+    L.push({ from, to: to === from ? "" : to, start: T[0] || "", end: T[1] || "", title: c[k].slice(0, 50), place: (c[k + 1] || "").slice(0, 100), memo: (c[k + 2] || "").slice(0, 300), repeat: "once" });
+  });
+  return { L, bad };
+}
+$("xmany").onclick = () => { $("xpaste").hidden = !$("xpaste").hidden; if (!$("xpaste").hidden) $("xtxt").focus(); };
+$("xput").onclick = () => {
+  const { L, bad } = readLines($("xtxt").value), mine = () => [...$("xrows").children].filter(w => w.dataset.cat === S.xcat);
+  if (bad.length) return $("xerr").textContent = bad.slice(0, 5).join(" / ") + (bad.length > 5 ? ` 외 ${bad.length - 5}건` : "") + " — 고친 뒤 다시 눌러 주세요. 아직 넣지 않았습니다.";
+  if (!L.length) return $("xerr").textContent = "붙여 넣은 내용이 없습니다.";
+  if ($("xrep").checked) mine().forEach(w => w.remove());
+  const key = f => [f.from, f.start, f.title].join("|"), has = new Set(mine().map(w => key(readRow(w)))); let n = 0;
+  for (const f of L) { if (has.has(key(f))) continue; has.add(key(f)); addFixed(f, false); n++; }
+  $("xtxt").value = ""; $("xpaste").hidden = true; $("xrep").checked = false; tab(S.xcat);
+  $("xerr").textContent = ""; toast(`${n}건을 목록에 넣었습니다.` + (L.length - n ? ` 겹치는 ${L.length - n}건은 뺐습니다.` : "") + " 저장을 눌러야 반영됩니다.");
+};
+$("xf").addEventListener("input", () => $("xerr").textContent = ""); $("xcol").oninput = () => S.xcol[S.xcat] = $("xcol").value; $("xset").onclick = () => openFixed(); $("xcancel").onclick = () => $("xdlg").close();
+$("xadd").onclick = () => { addFixed(); tab(S.xcat); const w = $("xrows").lastElementChild; w.scrollIntoView({ block: "nearest" }); w.querySelector("input").focus(); };
+$("xrows").onchange = ev => {
+  const t = ev.target, w = t.closest(".xw"), all = w.querySelector("[name=all]"), wk = [...w.querySelectorAll("[name=wk]")];
+  if (t === all) { all.checked = true; wk.forEach(x => x.checked = false); }   // '매주'를 누르면 주차 선택을 지움
+  else if (t.name === "wk") all.checked = !wk.some(x => x.checked);
+  syncRow(w);
+};
+$("xrows").onclick = ev => {
+  const b = ev.target.closest("[data-m]"); if (!b) return; const w = b.closest(".xw");
+  if (b.dataset.m === "del") { w.remove(); tab(S.xcat); } else { w.dataset.skip = ""; syncRow(w); b.previousElementSibling.textContent = "저장하면 모두 되살아납니다"; b.remove(); }
+};
+$("xf").onsubmit = async ev => {
+  ev.preventDefault(); $("xerr").textContent = ""; const L = [];
+  for (const w of $("xrows").children) {
+    const f = readRow(w), bad = (n, m) => { tab(f.cat); w.open = true; $("xerr").textContent = m; w.querySelector(`[name=${n}]`).focus(); };
+    if (!f.title) return bad("title", "일정 이름을 적거나, 필요 없는 칸은 삭제해 주세요.");
+    if (f.repeat === "week" && !f.days.length) return bad("dy", `'${f.title}'의 요일을 골라 주세요.`);
+    if (!f.from) return bad("from", `'${f.title}'의 날짜를 입력하세요.`);
+    if (f.to && f.to < f.from) return bad("to", `'${f.title}'의 종료일이 시작일보다 빠릅니다.`);
+    if (f.end && !f.start) return bad("start", `'${f.title}'의 시작 시간도 고르세요.`);
+    if (f.end && f.end <= f.start) return bad("end", `'${f.title}'의 종료 시간은 시작 시간보다 늦어야 합니다.`);
+    L.push(f);
+  }
+  if (L.length > 500) return $("xerr").textContent = "전사·정기 일정은 합쳐서 500개까지 만들 수 있습니다.";
+  for (const c of Object.keys(CAT)) if (L.some(f => f.cat === c) && !readable(S.xcol[c])) { tab(c); $("xcol").focus(); return $("xerr").textContent = `${CAT[c].l} 색이 너무 연해 글자가 잘 안 보입니다. 더 진한 색을 골라 주세요.`; }
+  L.forEach(f => f.color = S.xcol[f.cat]);
+  $("xsave").disabled = true;
+  try { await db.setFixed(L); $("xdlg").close(); toast("저장했습니다."); }
+  catch (e) { $("xerr").textContent = e.code === "permission-denied" ? "저장 권한이 없습니다. 관리자 비밀번호로 로그인했는지, 새 firestore.rules를 게시했는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"; }
+  finally { $("xsave").disabled = false; }
+};
+/* ---------- 전사 일정 파일 올리기 (.xlsx / .csv) ---------- */
+// xlsx 는 압축된 XML 묶음이라 브라우저 기능만으로 읽는다 (외부 라이브러리 없음)
+async function readXlsx(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf), files = {}; let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error("zip");
+  for (let i = 0, p = v.getUint32(e + 16, true); i < v.getUint16(e + 10, true); i++) {
+    const nl = v.getUint16(p + 28, true); files[new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl))] = { m: v.getUint16(p + 10, true), n: v.getUint32(p + 20, true), o: v.getUint32(p + 42, true) };
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  const xml = async name => {
+    const f = files[name]; if (!f) return null; const b = f.o + 30 + v.getUint16(f.o + 26, true) + v.getUint16(f.o + 28, true), raw = u.slice(b, b + f.n);
+    const t = f.m === 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    return new DOMParser().parseFromString(t, "application/xml");
+  };
+  const all = (n, t) => [...n.getElementsByTagNameNS("*", t)], text = n => all(n, "t").filter(x => x.parentNode.localName !== "rPh").map(x => x.textContent).join("");
+  const wb = await xml("xl/workbook.xml"), rel = await xml("xl/_rels/workbook.xml.rels"), ss = await xml("xl/sharedStrings.xml"), S1 = ss ? all(ss, "si").map(text) : [], out = [];
+  for (const sh of all(wb, "sheet")) {
+    if (/hidden/i.test(sh.getAttribute("state") || "")) continue;   // 숨긴 시트는 제외
+    const id = [...sh.attributes].find(a => a.localName === "id" && a.name !== "sheetId").value, tg = all(rel, "Relationship").find(x => x.getAttribute("Id") === id).getAttribute("Target"), d = await xml(tg[0] === "/" ? tg.slice(1) : "xl/" + tg); if (!d) continue;
+    const rows = []; all(d, "row").forEach((r, ri) => { const o = []; all(r, "c").forEach((c, i) => { const m = (c.getAttribute("r") || "").match(/^[A-Z]+/), x = m ? [...m[0]].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : i, t = c.getAttribute("t"), val = all(c, "v")[0]; o[x] = t === "s" ? S1[+val.textContent] : t === "inlineStr" ? text(c) : val && t !== "e" ? (!t || t === "n" ? Number(val.textContent) : t === "d" ? val.textContent.replace("T", " ").replace(/ 00:00:00.*/, "") : val.textContent) : ""; }); rows[(+r.getAttribute("r") || ri + 1) - 1] = Array.from(o, x => x ?? ""); }); for (let i = 0; i < rows.length; i++) rows[i] ||= [];
+    out.push({ name: sh.getAttribute("name"), rows });
+  }
+  return out;
+}
+function readCsv(buf) {
+  let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { t = new TextDecoder("euc-kr").decode(buf); }   // 엑셀 한글 CSV
+  const sep = t.split("\n")[0].includes("\t") ? "\t" : ",", rows = [[]]; let c = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i]; if (q) { if (x === '"') { if (t[i + 1] === '"') { c += x; i++; } else q = false; } else c += x; }
+    else if (x === '"') q = true; else if (x === sep) { rows[rows.length - 1].push(c); c = ""; } else if (x === "\n") { rows[rows.length - 1].push(c); c = ""; rows.push([]); } else if (x !== "\r") c += x;
+  }
+  rows[rows.length - 1].push(c); return [{ name: "", rows }];
+}
+const serial = n => { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5); return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`; };
+const fracTime = n => { const m = Math.round((n % 1) * 1440) % 1440; return `${p2(Math.floor(m / 60))}:${p2(m % 60)}`; };
+const HD = [["to", /종료일|마지막\s*날/], ["date", /날짜|일자|일시|기간|시작일|^date$/i], ["memo", /내용|안건|비고|메모|상세|설명/], ["end", /종료|끝/], ["start", /시작|시간/], ["title", /일정|회의|제목|행사|명칭/], ["place", /장소|위치/], ["mon", /^월$/], ["day", /^일$/]];
+function headOf(row) {
+  const h = {}; row.forEach((c, i) => { const t = String(c).replace(/\s/g, ""); if (!t || t.length > 12) return; const k = HD.find(([, r]) => r.test(t)); if (k && h[k[0]] === undefined) h[k[0]] = i; });
+  if (h.title === undefined && h.memo !== undefined) { h.title = h.memo; delete h.memo; }   // '일정 내용' 한 칸만 있는 표
+  return h.title !== undefined && (h.date !== undefined || h.day !== undefined) ? h : null;
+}
+// 시트들에서 '날짜 / 일정' 제목줄이 있는 표를 찾아 일정으로 바꾼다
+function readSheets(sheets, fileName) {
+  const L = [], bad = []; let found = false;
+  for (const { name, rows } of sheets) {
+    const at = rows.findIndex(headOf); if (at < 0) continue; found = true;
+    const top = [fileName, name, ...rows.slice(0, at).map(r => r.join(" "))].join(" "), ym = top.match(/(20\d{2})/), sm = name.match(/(\d{1,2})\s*월/), h = headOf(rows[at]);
+    const base = ym ? `${ym[1]}-01-01` : ""; let last = "", mon = sm ? +sm[1] : 0;
+    const val = (r, k) => h[k] === undefined || r[h[k]] === undefined ? "" : r[h[k]], str = x => String(x).trim();
+    const time = x => typeof x === "number" ? (x >= 0 && x < 1 ? fracTime(x) : x > 1 && x < 24 && x % 1 === 0 ? p2(x) + ":00" : null) : readTime(str(x));
+    const date = x => {   // [날짜, 나머지 글]
+      if (typeof x === "number") return x > 20000 ? [serial(x), x % 1 ? fracTime(x) : ""] : mon && x >= 1 && x <= 31 ? [mk(mon, x), ""] : ["", ""];
+      const t = str(x), m = t.match(/^(?:\d{2,4}\s*[.\-\/년]\s*)?\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*(?:일|\.)?\s*(?:\([^)]*\)|[월화수목금토일]요일)?/); if (m) return [readDate(m[0].replace(/^(\d{2})(?=\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월])/, "20$1"), base), t.slice(m[0].length).trim()];
+      const d = t.match(/^(\d{1,2})\s*일?\s*(?:\([^)]*\))?/); return d && mon ? [mk(mon, +d[1]), t.slice(d[0].length).trim()] : ["", ""];
+    };
+    const mk = (m, d) => readDate(`${m}/${d}`, base);
+    rows.slice(at + 1).forEach((r, i) => {
+      const title = str(val(r, "title")); if (!title || headOf(r)) return;
+      const no = `${name ? name + " 시트 " : ""}${at + 2 + i}번째 줄 (${title.slice(0, 20)})`; let from = "", to = "", rest = "";
+      if (h.day !== undefined) { const m = parseInt(val(r, "mon")); if (m) mon = m; const d = parseInt(val(r, "day")); if (d && mon) from = mk(mon, d); else if (!str(val(r, "day"))) from = last; }
+      else { const x = val(r, "date"); if (str(x) === "") from = last; else [from, rest] = date(x); }   // 병합된 칸은 윗줄 날짜
+      if (!from) return bad.push(`${no}: 날짜를 읽지 못했습니다`); last = from;
+      let st = "", en = ""; const span = t => { const p = t.split(/[~\-–]/).map(x => readTime(x.trim())); return p.length <= 2 && p.every(Boolean) ? p : null; };
+      if (rest) { const t = span(rest); if (t) [st, en = ""] = t; else { const m = rest.match(/^[~\-–]\s*(.+)$/); if (m) to = readDate(m[1], from); if (!to) return bad.push(`${no}: 날짜를 읽지 못했습니다`); } }
+      const T = val(r, "to"); if (str(T)) { to = date(T)[0]; if (!to) return bad.push(`${no}: 종료일을 읽지 못했습니다`); }
+      const a = val(r, "start"), z = val(r, "end"); let note = "";
+      if (str(a) && !/^(종일|미정|-)$/.test(str(a))) { const t = typeof a === "string" ? span(a) : null; if (t) [st, en = ""] = t; else { st = time(a) || ""; if (!st) note = str(a); } }
+      if (str(z) && !/^(종일|미정|-)$/.test(str(z))) en = time(z) || "";
+      if (note) return bad.push(`${no}: 시간을 읽지 못했습니다 (${note})`);
+      if (to && to < from) return bad.push(`${no}: 종료일이 시작일보다 빠릅니다`);
+      if (!st || en <= st) en = "";
+      L.push({ from, to: to === from ? "" : to, start: st, end: en, title: title.replace(/\s+/g, " ").slice(0, 50), memo: str(val(r, "memo")).replace(/\s+/g, " ").slice(0, 300), place: str(val(r, "place")).replace(/\s+/g, " ").slice(0, 100) });
+    });
+  }
+  return { L: L.sort((a, b) => (a.from + a.start) < (b.from + b.start) ? -1 : 1), bad, found };
+}
+let upl = null;
+$("yup").onclick = () => { $("yfile").value = ""; $("yfile").click(); };
+$("yfile").onchange = async () => {
+  const f = $("yfile").files[0]; if (!f) return; let R, why = "";
+  try { const b = await f.arrayBuffer(); if (/\.csv$/i.test(f.name)) R = readSheets(readCsv(b), f.name); else if (/\.xlsx$/i.test(f.name)) R = readSheets(await readXlsx(b), f.name); else why = "엑셀(.xlsx)이나 CSV 파일만 올릴 수 있습니다. 예전 엑셀(.xls)은 .xlsx로 다시 저장해 주세요."; }
+  catch (e) { why = "파일을 열지 못했습니다. 암호가 걸려 있거나 문서 보안이 적용된 파일인지 확인하세요."; }
+  if (!why && !R.found) why = "표를 찾지 못했습니다. '날짜'와 '일정'이라고 적힌 제목줄이 있어야 합니다. [양식 받기]의 형식에 맞춰 주세요.";
+  if (!why && !R.L.length) why = "읽을 수 있는 일정이 없습니다.";
+  const L = why ? [] : R.L, ys = [...new Set(L.map(x => x.from.slice(0, 4)))], old = S.fixed.filter(x => x.cat === "전사" && x.repeat === "once" && ys.includes(x.from.slice(0, 4))).length; upl = { L, ys };
+  $("uerr").textContent = why; $("uok").hidden = !!why;
+  $("ubody").innerHTML = `<p><b>${esc(f.name)}</b></p>` + (why ? "" : `<p>일정 <b>${L.length}건</b>을 읽었습니다. (${md(L[0].from)} ~ ${md(L[L.length - 1].from)}, ${ys.join("·")}년)</p>
+<div class="ul">${L.map(x => `${x.from.slice(2).replace(/-/g, ".")}${x.to ? "~" + x.to.slice(5).replace("-", ".") : ""} ${x.start} <b>${esc(x.title)}</b>${x.memo ? " - " + esc(x.memo) : ""}`).join("<br>")}</div>`
+    + (old ? `<label><input type="radio" name="um" value="new" checked> ${ys.join("·")}년 기존 전사 일정 ${old}건을 지우고 이 파일로 바꾸기</label><label><input type="radio" name="um" value="add"> 기존 일정은 두고 추가하기 (겹치는 것은 제외)</label>` : ""))
+    + (R && R.bad.length ? `<p class="bad">아래 ${R.bad.length}줄은 읽지 못해 빠집니다.</p><div class="ul bad">${R.bad.map(esc).join("<br>")}</div>` : "");
+  $("udlg").showModal();
+};
+$("ucancel").onclick = () => $("udlg").close();
+$("uok").onclick = async () => {
+  const add = (document.querySelector("[name=um]:checked") || {}).value === "add", prev = S.fixed, key = f => [f.from, f.start, f.title].join("|");
+  const keep = add ? prev : prev.filter(f => !(f.cat === "전사" && f.repeat === "once" && upl.ys.includes(f.from.slice(0, 4)))), has = new Set(keep.filter(f => f.cat === "전사").map(key)), c = catC("전사"), N = [];
+  for (const f of upl.L) if (!has.has(key(f))) { has.add(key(f)); N.push({ ...f, id: newId(), cat: "전사", repeat: "once", weeks: [], days: [], skip: [], color: c }); }
+  if (keep.length + N.length > 500) return $("uerr").textContent = `전사·정기 일정은 합쳐서 500개까지입니다. (지금 ${keep.length + N.length}개)`;
+  $("uok").disabled = true;
+  try { await db.setFixed([...keep, ...N]); $("udlg").close(); S.cur = pd(upl.L[0].from); setView("year"); toast(`전사 일정 ${N.length}건을 적용했습니다.`, "되돌리기", () => db.setFixed(prev).catch(() => toast("되돌리지 못했습니다."))); }
+  catch (e) { $("uerr").textContent = e.code === "permission-denied" ? "저장 권한이 없습니다. 관리자로 로그인했는지, 규칙의 items.size() 숫자를 500으로 바꿨는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"; }
+  finally { $("uok").disabled = false; }
+};
+$("ytpl").onclick = () => {
+  const y = new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff날짜,종료일,시작 시간,종료 시간,일정,내용,장소\r\n" + `${y}-01-05,,09:00,10:30,예시 경영회의,연간 목표 공유,본사 대회의실\r\n${y}-02-10,${y}-02-12,,,예시 해외 출장,,\r\n`], { type: "text/csv" }));
+  a.download = "전사일정_양식.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+function setFixed(L) { S.fixed = L.map(fixedNorm); render(); if ($("vdlg").open) drawView(); }
+
+/* ---------- 일정 종류 설정 (관리자만) ---------- */
+const NEWC = ["#0f766e", "#9a3412", "#4338ca", "#a21caf", "#4d7c0f", "#be123c", "#0369a1", "#78350f"];
+const kindRow = t => `<div class="kr"><input type="color" aria-label="색" value="${esc(t.color)}"><input type="text" class="kn" aria-label="종류 이름" maxlength="20" value="${esc(t.name)}"><select aria-label="입력 방식">${[["must", "현장명·대수 필수"], ["option", "대수는 선택"], ["none", "제목만 입력"]].map(([v, l]) => `<option value="${v}"${(t.site || "must") === v ? " selected" : ""}>${l}</option>`).join("")}</select><div><button type="button" class="btn" data-m="up" aria-label="위로">▲</button><button type="button" class="btn" data-m="down" aria-label="아래로">▼</button><button type="button" class="btn del" data-m="del">빼기</button></div></div>`;
+$("kset").onclick = () => { $("krows").innerHTML = S.types.map(kindRow).join(""); $("kerr").textContent = ""; $("kdlg").showModal(); };
+$("kcancel").onclick = () => $("kdlg").close();
+$("kadd").onclick = () => { const n = $("krows").children.length; $("krows").insertAdjacentHTML("beforeend", kindRow({ name: "", color: NEWC[n % NEWC.length] })); $("krows").lastElementChild.querySelector(".kn").focus(); };
+$("krows").onclick = ev => {
+  const b = ev.target.closest("[data-m]"); if (!b) return; const w = b.closest(".kr");
+  if (b.dataset.m === "del") w.remove();
+  else if (b.dataset.m === "up") w.previousElementSibling && w.previousElementSibling.before(w);
+  else w.nextElementSibling && w.nextElementSibling.after(w);
+};
+// 흰 바탕에서 글자가 읽히는 색인지 (명암비 3 이상)
+const readable = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return 1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) >= 3; };
+$("kf").onsubmit = async ev => {
+  ev.preventDefault(); $("kerr").textContent = ""; const T = [];
+  for (const w of $("krows").children) {
+    const [c, n] = w.querySelectorAll("input"), name = n.value.trim(), bad = m => { $("kerr").textContent = m; n.focus(); };
+    if (!name) return bad("이름이 빈 칸이 있습니다. 이름을 적거나 빼 주세요.");
+    if (T.some(t => t.name === name)) return bad(`같은 이름이 있습니다: ${name}`);
+    if (!readable(c.value)) return bad(`'${name}'의 색이 너무 연해 글자가 잘 안 보입니다. 더 진한 색을 골라 주세요.`);
+    T.push({ name, color: c.value, site: w.querySelector("select").value });
+  }
+  if (!T.length) return $("kerr").textContent = "일정 종류가 한 개 이상 있어야 합니다.";
+  if (T.length > 30) return $("kerr").textContent = "일정 종류는 30개까지 만들 수 있습니다.";
+  const used = new Set(S.events.map(e => e.type)), old = [...S.types, ...S.old].filter((t, i, a) => used.has(t.name) && !T.some(x => x.name === t.name) && a.findIndex(x => x.name === t.name) === i).slice(0, 100).map(t => ({ name: t.name, color: t.color, site: t.site || "must" }));
+  $("ksave").disabled = true;
+  try { await db.setTypes(T, old); $("kdlg").close(); toast("일정 종류를 저장했습니다."); }
+  catch (e) { $("kerr").textContent = e.code === "permission-denied" ? "저장 권한이 없습니다. 관리자 비밀번호로 로그인했는지, 새 firestore.rules를 게시했는지 확인하세요." : "저장하지 못했습니다. (" + (e.code || e.message) + ")"; }
+  finally { $("ksave").disabled = false; }
+};
+function setTypes(T, old) { S.types = T; S.old = old || []; for (const n of [...S.off]) if (!T.some(t => t.name === n)) S.off.delete(n); render(); if ($("vdlg").open) drawView(); }
 function setTeams(T) { S.teams = T; lists(); render(); }
 function setEvents(L) { S.events = L; lists(); render(); if ($("vdlg").open) drawView(); }
 
@@ -523,7 +979,9 @@ function demoDb() {
   let L = [mk(1, 0, "PT", k[0].name, 24, "예시 1팀", "김예시", "14:00", "15:00", "관리사무소 회의실", k[0]), mk(2, 1, "협상", k[2].name, 18, "예시 2팀", "이예시", "10:30", "", "", k[2]), mk(3, 1, "현장설명회", k[1].name, 12, "예시 1팀", "박예시", "15:00", "", "단지 정문", k[1]), mk(4, -2, "협상", "예시오피스타워", 6, "예시 3팀", "최예시", "11:00", "12:00", "본사", null), mk(6, 0, "업체미팅", "예시업체 대표 면담", 0, "예시 담당", "라예시 상무", "11:30", "13:00", "", null), mk(5, 6, "계약", "예시오피스타워", 6, "예시 3팀", "최예시", "16:00", "", "", null)];
   const push = () => setEvents(L.filter(e => !e.deleted)); push();
   setTeams([{ name: "예시 1팀", lead: "가예시 팀장", members: ["김예시", "박예시"] }, { name: "예시 2팀", lead: "나예시 팀장", members: ["이예시"] }, { name: "예시 3팀", lead: "다예시 팀장", members: ["최예시"] }, { name: "예시 담당", lead: "라예시 상무", members: ["라예시 상무"] }]);
-  return { async setTeams(T) { setTeams(T); }, async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
+  S.admin = true; $("kset").hidden = $("xset").hidden = false;
+  setFixed([{ id: "f1", title: "예시 팀장회의", place: "본사 회의실", repeat: "week", weeks: [], days: [1], from: iso(addD(t, -28)), to: "", start: "09:00", end: "10:00", skip: [] }, { id: "f2", title: "예시 전사 경영회의", place: "본사 대회의실", memo: "예시 연간 실적 보고", repeat: "once", from: iso(addD(t, 1)), to: "", start: "08:00", end: "09:00", skip: [] }]);
+  return { async setFixed(L) { setFixed(L); }, async setTypes(T, o) { setTypes(T, o); }, async setTeams(T) { setTeams(T); }, async add(v) { const n = new Date(); L = [...L, { ...v, id: "n" + +n, createdAt: n, updatedAt: n }]; push(); }, async update(id, v) { L = L.map(e => e.id === id ? { ...e, ...v, updatedAt: new Date() } : e); push(); } };
 }
 async function start() {
   if (DEMO) { $("app").hidden = false; notice("미리보기 모드입니다. 예시 데이터이며 입력한 내용은 새로고침하면 사라집니다. Firebase 설정을 넣으면 실제로 저장됩니다."); db = demoDb(); return loadKapt(); }
@@ -537,23 +995,35 @@ async function start() {
   } catch (e) { $("lf").hidden = false; $("lerr").textContent = "Firebase에 연결하지 못했습니다. 회사망 차단 여부와 설정값을 확인하세요."; return; }
   $("lbtn").disabled = false;
   const col = D.collection(fs, "schedules"), now = D.serverTimestamp;
-  const tdoc = D.doc(fs, "config", "teams");
-  db = { setTeams: T => D.setDoc(tdoc, { teams: T, updatedAt: now() }), add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
+  const tdoc = D.doc(fs, "config", "teams"), kdoc = D.doc(fs, "config", "types"), xdoc = D.doc(fs, "config", "fixed");
+  db = { setFixed: L => D.setDoc(xdoc, { items: L, updatedAt: now() }), setTypes: (T, old) => D.setDoc(kdoc, { types: T, old, updatedAt: now() }), setTeams: T => D.setDoc(tdoc, { teams: T, updatedAt: now() }), add: v => D.addDoc(col, { ...v, createdAt: now(), updatedAt: now() }), update: (id, v) => D.updateDoc(D.doc(col, id), { ...v, updatedAt: now() }) };
   $("lf").onsubmit = async ev => {
     ev.preventDefault(); $("lerr").textContent = ""; $("lbtn").disabled = true;
-    try { await A.setPersistence(auth, $("keep").checked ? A.browserLocalPersistence : A.browserSessionPersistence); await A.signInWithEmailAndPassword(auth, C.loginEmail, $("pw").value); }
+    try { await A.setPersistence(auth, $("keep").checked ? A.browserLocalPersistence : A.browserSessionPersistence); 
+      const pw = $("pw").value;
+      try { await A.signInWithEmailAndPassword(auth, C.loginEmail, pw); }
+      catch (e) {   // 공용 비밀번호가 아니면 관리자 비밀번호인지 확인
+        if (!["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(e.code)) throw e;
+        await A.signInWithEmailAndPassword(auth, C.adminEmail, pw);
+      }
+    }
     catch (e) {
-      $("lerr").textContent = { "auth/invalid-credential": "비밀번호가 맞지 않습니다.", "auth/wrong-password": "비밀번호가 맞지 않습니다.", "auth/too-many-requests": "여러 번 틀려 잠시 차단되었습니다. 몇 분 뒤 다시 시도하세요.", "auth/network-request-failed": "네트워크에 연결하지 못했습니다. 회사망 차단 여부를 확인하세요." }[e.code] || "로그인하지 못했습니다. (" + e.code + ")";
+      $("lerr").textContent = { "auth/invalid-credential": "비밀번호가 맞지 않습니다.", "auth/wrong-password": "비밀번호가 맞지 않습니다.", "auth/user-not-found": "비밀번호가 맞지 않습니다.", "auth/too-many-requests": "여러 번 틀려 잠시 차단되었습니다. 몇 분 뒤 다시 시도하세요.", "auth/network-request-failed": "네트워크에 연결하지 못했습니다. 회사망 차단 여부를 확인하세요." }[e.code] || "로그인하지 못했습니다. (" + e.code + ")";
     }
     $("pw").value = ""; $("lbtn").disabled = false;
   };
-  let stop, stopT;
+  let stop, stopT, stopK, stopX;
   $("out").hidden = false; $("out").onclick = () => A.signOut(auth);
   A.onAuthStateChanged(auth, u => {
-    if (stop) { stop(); stopT(); stop = null; }
+    if (stop) { stop(); stopT(); stopK(); stopX(); stop = null; }
     $("login").hidden = !!u; $("lf").hidden = false; $("app").hidden = !u;
-    if (!u) { for (const d of ["dlg", "tdlg", "vdlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
+    if (!u) { for (const d of ["dlg", "tdlg", "vdlg", "kdlg", "xdlg", "ddlg", "udlg"]) if ($(d).open) $(d).close(); $("toast").hidden = true; S.fixed = []; setTeams([]); setEvents([]); $("cal").innerHTML = ""; $("pw").focus(); return; }
     notice("일정을 불러오는 중입니다…"); loadKapt();
+    const admin = S.admin = u.email === C.adminEmail; $("kset").hidden = $("xset").hidden = !admin;
+    stopX = D.onSnapshot(xdoc, s => { notice("", "fix"); setFixed(s.exists() ? s.data().items : []); },
+      e => { if (admin) notice("전사·정기 일정을 불러오지 못했습니다. 새 firestore.rules를 게시했는지 확인하세요. (" + e.code + ")", "fix"); });
+    stopK = D.onSnapshot(kdoc, s => { notice("", "kind"); s.exists() ? setTypes(s.data().types, s.data().old) : setTypes(C.types); },
+      e => { if (admin) notice("일정 종류를 불러오지 못했습니다. 새 firestore.rules를 게시했는지 확인하세요. (" + e.code + ")", "kind"); });
     stopT = D.onSnapshot(tdoc, s => {
       notice("", "team"); setTeams(s.exists() ? s.data().teams : []);
       if (!s.exists() && !s.metadata.fromCache && !$("tdlg").open && !$("dlg").open) openTeams();   // 처음 한 번 입력 안내
